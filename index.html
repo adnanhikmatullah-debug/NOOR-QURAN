@@ -7737,5 +7737,183 @@ function noBism(t){var W=["بسم","الله","الرحمن","الرحيم"],w=S
 })();
 </script>
 <input type="file" id="backupFile" accept="application/json,.json" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+
+<!-- ============================================================
+     READING MODE: while reading a surah or a hadith book, everything
+     above the text moves into one ⋮ menu. The bottom tab bar stays.
+     ============================================================ -->
+<style>
+#rdDots,#rdTitle,#rdEnter{display:none;}
+#rdScrim{position:fixed;inset:0;z-index:49;display:none;background:rgba(0,0,0,.35);}
+#rdScrim.open{display:block;}
+body.rd-on header.topbar{padding:6px 10px !important;min-height:0 !important;gap:8px !important;flex-wrap:nowrap !important;border-radius:999px;}
+body.rd-on .menu-toggle{display:none !important;}
+body.rd-on #rdTitle{display:block;flex:1;min-width:0;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.95rem;color:var(--gold-light,#f4cd7a);}
+body.rd-on #rdDots{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line,rgba(244,205,122,.2));background:rgba(255,255,255,.06);color:var(--parchment,#f3ead7);font-size:1.4rem;line-height:1;cursor:pointer;}
+body.rd-on #rdDots:hover,body.rd-on #rdDots[aria-expanded="true"]{background:rgba(244,205,122,.18);color:var(--gold-light,#f4cd7a);}
+body.rd-avail:not(.rd-on) #rdEnter{display:inline-flex;align-items:center;flex:none;min-height:38px;padding:6px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line,rgba(244,205,122,.2));background:rgba(255,255,255,.05);color:var(--parchment,#f3ead7);font-size:.8rem;font-weight:600;}
+/* the stuff that lived above the reading text */
+body.rd-on #view-home .hero,
+body.rd-on #view-hadith .hadith-hero{display:none !important;}
+body.rd-on #view-home .surah-header .jump-ayah,
+body.rd-on #view-home .surah-header .tools{display:none !important;}
+#rdPanel{position:fixed;z-index:59;top:calc(var(--header-h,56px) + 30px);right:max(10px,env(safe-area-inset-right));
+  width:min(440px,calc(100vw - 20px));max-height:calc(100vh - var(--header-h,56px) - 50px);max-height:calc(100dvh - var(--header-h,56px) - 50px);
+  overflow-y:auto;overscroll-behavior:contain;display:none;flex-direction:column;gap:14px;padding:14px;border-radius:20px;
+  border:1px solid var(--line,rgba(244,205,122,.2));background:var(--night-2,#0e2338);box-shadow:var(--shadow-lg,0 20px 60px rgba(0,0,0,.45));}
+#rdPanel.open{display:flex;}
+#rdPanel .rd-sec{display:flex;flex-direction:column;gap:10px;}
+#rdPanel .rd-sec:empty{display:none;}
+#rdPanel .rd-sec + .rd-sec{padding-top:12px;border-top:1px solid rgba(255,255,255,.08);}
+#rdPanel .rd-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+#rdPanel .rd-row input{width:120px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(201,162,39,.35);background:rgba(255,255,255,.05);color:var(--parchment,#f3ead7);}
+#rdPanel .rd-lbl{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--slate,#9aa7b4);}
+#rdPanel nav.nav{display:grid !important;grid-template-columns:1fr 1fr;gap:6px;}
+#rdPanel nav.nav button{text-align:center;border:1px solid var(--line,rgba(244,205,122,.16));}
+#rdPanel .search-wrap{flex:none !important;order:0 !important;max-width:none !important;margin:0 !important;width:100%;}
+#rdPanel .app-toolbar{padding:0 !important;margin:0 !important;}
+#rdPanel .hl-wrap,#rdPanel .hl-head-wrap{margin:0 !important;max-width:none;}
+#rdPanel .brand{font-size:1.2rem;}
+#rdPanel .rd-acct{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+</style>
+<script>
+(function(){"use strict";
+var d=document,B=d.body,H=d.querySelector("header.topbar");
+if(!H)return;
+function $(id){return d.getElementById(id);}
+function mk(t,id,cls,txt){var e=d.createElement(t);if(id)e.id=id;if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+/* ---------- shell: slim-bar title, ⋮ button, menu panel ---------- */
+var title=mk("span","rdTitle"), dots=mk("button","rdDots",null,"⋮"), enter=mk("button","rdEnter",null,"📖 Reading view");
+dots.type=enter.type="button";
+dots.setAttribute("aria-label","Menu");dots.setAttribute("aria-haspopup","true");dots.setAttribute("aria-expanded","false");
+H.appendChild(title);H.appendChild(dots);H.appendChild(enter);
+var scrim=mk("div","rdScrim"), panel=mk("div","rdPanel");
+panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Reading menu");
+var secTools=mk("div",null,"rd-sec"), secExtra=mk("div",null,"rd-sec"), secNav=mk("div",null,"rd-sec"), secAcct=mk("div",null,"rd-sec"), secFull=mk("div",null,"rd-sec");
+var full=mk("button","rdFull","tool-btn","⤢ Show full page");full.type="button";secFull.appendChild(full);
+[secTools,secExtra,secNav,secAcct,secFull].forEach(function(s){panel.appendChild(s);});
+B.appendChild(scrim);B.appendChild(panel);
+
+/* ---------- what is the reader looking at? ---------- */
+function mode(){
+  var home=$("view-home"),had=$("view-hadith");
+  if(home&&home.classList.contains("active")){var p=$("surahPanel");if(p&&!p.classList.contains("hidden"))return "surah";}
+  if(had&&had.classList.contains("active")){var l=$("hdPanelLibrary"),f=$("hdPanelFeatured");
+    if((l&&!l.hidden&&!l.classList.contains("is-empty"))||(f&&!f.hidden))return "hadith";}
+  return "";
+}
+
+/* ---------- move real nodes into the menu (listeners and ids stay intact) ---------- */
+var moved=[];
+function place(n,host){
+  if(!n||n.__rd||!n.parentNode)return;
+  var ph=d.createComment("rd");n.parentNode.insertBefore(ph,n);n.__rd=ph;host.appendChild(n);moved.push(n);
+}
+function restoreAll(){
+  while(moved.length){var n=moved.pop(),ph=n.__rd;n.__rd=null;if(ph&&ph.parentNode)ph.parentNode.replaceChild(n,ph);}
+}
+function q(sel){return d.querySelector(sel);}
+function distribute(m){
+  if(m==="surah"){
+    place(q("#view-home .app-toolbar"),secExtra);
+  }else if(m==="hadith"){
+    var lib=$("hdPanelLibrary");
+    if(lib){lib.querySelectorAll(".bk-controls").forEach(function(n){place(n,secExtra);});
+      place(lib.querySelector(".bk-pager-top"),secExtra);}
+    place(q("#view-hadith .hl-wrap"),secExtra);
+    if(lib)place(lib.querySelector(".hl-head-wrap"),secExtra);
+    place(q("#hdPanelFeatured .hadith-toolbar"),secExtra);
+  }
+  place($("quranSearchWrap"),secNav);
+  place($("mainNav"),secNav);
+  var br=H.querySelector(".brand");
+  place(br,secAcct);place($("langBtn"),secAcct);place($("authArea"),secAcct);
+}
+
+/* ---------- surah tools: proxies that press the real (hidden) buttons ---------- */
+function buildTools(){
+  secTools.textContent="";
+  if(cur!=="surah")return;
+  var row=mk("div",null,"rd-row");
+  function proxy(id){
+    var o=$(id);if(!o)return;
+    var b=mk("button",null,"tool-btn",o.textContent);b.type="button";
+    b.addEventListener("click",function(){var t=$(id);if(t)t.click();});
+    row.appendChild(b);
+  }
+  proxy("listenBtn");proxy("resumeBtn");proxy("topBtn");
+  var src=$("ayahJump");
+  if(src){
+    var jr=mk("div",null,"rd-row");
+    jr.appendChild(mk("span",null,"rd-lbl","Go to ayah"));
+    var inp=mk("input");inp.type="number";inp.inputMode="numeric";inp.min=src.min;inp.max=src.max;inp.placeholder=src.placeholder;inp.autocomplete="off";
+    var go=mk("button",null,"tool-btn","Go");go.type="button";
+    var run=function(){var s=$("ayahJump"),g=$("ayahJumpBtn");if(!s||!g||!inp.value)return;s.value=inp.value;g.click();};
+    go.addEventListener("click",run);
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run();close();}});
+    jr.appendChild(inp);jr.appendChild(go);
+    secTools.appendChild(jr);
+  }
+  if(row.children.length)secTools.insertBefore(row,secTools.firstChild);
+}
+
+/* ---------- open / close ---------- */
+function open(){buildTools();panel.classList.add("open");scrim.classList.add("open");dots.setAttribute("aria-expanded","true");}
+function close(){panel.classList.remove("open");scrim.classList.remove("open");dots.setAttribute("aria-expanded","false");}
+dots.addEventListener("click",function(){if(panel.classList.contains("open"))close();else open();});
+scrim.addEventListener("click",close);
+d.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+/* capture phase: still runs when a button (e.g. the language one) stops propagation */
+panel.addEventListener("click",function(e){
+  var t=e.target;if(!t.closest)return;
+  if(t.closest(".hd-toggle,.lang-toggle,.search-results")&&!t.closest(".search-result-item"))return;
+  if(t.closest("button,.search-result-item,[data-hl]"))setTimeout(close,0);
+},true);
+panel.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&(e.target.id==="bkSearch"||e.target.id==="bkJump"))setTimeout(close,0);
+},true);
+full.addEventListener("click",function(){off=true;apply();window.scrollTo(0,0);});
+enter.addEventListener("click",function(){off=false;apply();});
+/* picking a surah / collection in the full page goes straight back to reading */
+d.addEventListener("click",function(e){
+  var t=e.target;
+  if(off&&t.closest&&t.closest("#surahList li[data-num],#surahGrid [data-num],#hlShelf [data-hl]"))off=false;
+},true);
+
+/* ---------- state ---------- */
+var cur="",key="",off=false;
+function updateTitle(){
+  var t="";
+  if(cur==="surah"){var h=q("#surahPanel .surah-header h2");t=h&&h.firstChild?h.firstChild.textContent.trim():"Qur'an";}
+  else if(cur==="hadith"){var n=$("hlRdName");t=(n&&n.textContent.trim())||"Hadith";}
+  title.textContent=t;
+}
+function apply(){
+  var m=mode();
+  if(m!==cur){cur=m;if(!m)off=false;}
+  var on=!!m&&!off,k=on?m:"";
+  B.classList.toggle("rd-avail",!!m);
+  if(k!==key){
+    key=k;close();restoreAll();
+    B.classList.toggle("rd-on",on);
+    if(on)distribute(m);
+  }
+  updateTitle();
+}
+var raf=0;
+function sched(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;apply();});}
+if(window.MutationObserver){
+  var mo=new MutationObserver(sched);
+  ["view-home","view-hadith","hdPanelLibrary","hdPanelFeatured"].forEach(function(id){
+    var n=$(id);if(n)mo.observe(n,{attributes:true,attributeFilter:["class","hidden"]});});
+  var sp=$("surahPanel");if(sp)mo.observe(sp,{attributes:true,attributeFilter:["class"],childList:true});
+  var hn=$("hlRdName");if(hn)mo.observe(hn,{childList:true,characterData:true,subtree:true});
+}
+apply();
+})();
+</script>
 </body>
 </html>
