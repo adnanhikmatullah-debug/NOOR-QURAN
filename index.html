@@ -1974,6 +1974,22 @@ button:active{transform:scale(.97);}
   mask-image:repeating-linear-gradient(#000 0 46px,transparent 46px 60px);
   border-radius:var(--r-ctl);animation:shim 1.5s linear infinite;
 }
+
+/* ============================================================
+   FIXES — surah list text, mobile drawer
+   ============================================================ */
+/* The page-change animation used fill-mode "both", which left a transform on the view and turned it into the
+   containing block of the fixed surah drawer. Opened after scrolling, the drawer was pushed off screen and its
+   lower surahs could not be reached (only with Lite mode off). "backwards" leaves no transform behind. */
+.view-section.active{animation-fill-mode:backwards !important;}
+/* surah rows: name on its own line, meaning underneath, nothing runs together */
+.surah-list .info,.search-result-item.is-surah .info{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.surah-list .info .en,.surah-list .info .meta,.search-result-item.is-surah .info .en,.search-result-item.is-surah .info .meta{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.surah-list .info .meta{line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip;}
+.surah-list .ar{flex:none;white-space:nowrap;}
+.surah-list li{min-height:58px;}
+@media (min-width:901px){.app{grid-template-columns:clamp(270px,25vw,360px) minmax(0,1fr);}}
 </style>
 </head>
 <body>
