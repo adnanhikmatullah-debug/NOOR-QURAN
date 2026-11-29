@@ -7743,7 +7743,7 @@ function noBism(t){var W=["بسم","الله","الرحمن","الرحيم"],w=S
      above the text moves into one ⋮ menu. The bottom tab bar stays.
      ============================================================ -->
 <style>
-#rdDots,#rdTitle,#rdEnter{display:none;}
+#rdDots,#rdTitle,#rdEnter,#rdFullTop{display:none;}
 #rdScrim{position:fixed;inset:0;z-index:49;display:none;background:rgba(0,0,0,.35);}
 #rdScrim.open{display:block;}
 body.rd-on header.topbar{padding:6px 10px !important;min-height:0 !important;gap:8px !important;flex-wrap:nowrap !important;border-radius:999px;}
@@ -7752,6 +7752,9 @@ body.rd-on #rdTitle{display:block;flex:1;min-width:0;padding-left:8px;overflow:h
 body.rd-on #rdDots{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;border-radius:50%;
   border:1px solid var(--line,rgba(244,205,122,.2));background:rgba(255,255,255,.06);color:var(--parchment,#f3ead7);font-size:1.4rem;line-height:1;cursor:pointer;}
 body.rd-on #rdDots:hover,body.rd-on #rdDots[aria-expanded="true"]{background:rgba(244,205,122,.18);color:var(--gold-light,#f4cd7a);}
+body.rd-on #rdFullTop{display:inline-flex;align-items:center;flex:none;min-height:38px;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  border:1px solid var(--line,rgba(244,205,122,.2));background:rgba(255,255,255,.05);color:var(--parchment,#f3ead7);font-size:.8rem;font-weight:600;}
+body.rd-on #rdFullTop:hover{background:rgba(244,205,122,.18);color:var(--gold-light,#f4cd7a);}
 body.rd-avail:not(.rd-on) #rdEnter{display:inline-flex;align-items:center;flex:none;min-height:38px;padding:6px 12px;border-radius:999px;cursor:pointer;
   border:1px solid var(--line,rgba(244,205,122,.2));background:rgba(255,255,255,.05);color:var(--parchment,#f3ead7);font-size:.8rem;font-weight:600;}
 /* the stuff that lived above the reading text */
@@ -7787,9 +7790,10 @@ function mk(t,id,cls,txt){var e=d.createElement(t);if(id)e.id=id;if(cls)e.classN
 
 /* ---------- shell: slim-bar title, ⋮ button, menu panel ---------- */
 var title=mk("span","rdTitle"), dots=mk("button","rdDots",null,"⋮"), enter=mk("button","rdEnter",null,"📖 Reading view");
-dots.type=enter.type="button";
+var fullTop=mk("button","rdFullTop",null,"⤢ Full page");
+dots.type=enter.type=fullTop.type="button";
 dots.setAttribute("aria-label","Menu");dots.setAttribute("aria-haspopup","true");dots.setAttribute("aria-expanded","false");
-H.appendChild(title);H.appendChild(dots);H.appendChild(enter);
+H.appendChild(title);H.appendChild(fullTop);H.appendChild(dots);H.appendChild(enter);
 var scrim=mk("div","rdScrim"), panel=mk("div","rdPanel");
 panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Reading menu");
 var secTools=mk("div",null,"rd-sec"), secExtra=mk("div",null,"rd-sec"), secNav=mk("div",null,"rd-sec"), secAcct=mk("div",null,"rd-sec"), secFull=mk("div",null,"rd-sec");
@@ -7876,6 +7880,7 @@ panel.addEventListener("keydown",function(e){
   if(e.key==="Enter"&&(e.target.id==="bkSearch"||e.target.id==="bkJump"))setTimeout(close,0);
 },true);
 full.addEventListener("click",function(){off=true;apply();window.scrollTo(0,0);});
+fullTop.addEventListener("click",function(){off=true;apply();window.scrollTo(0,0);});
 enter.addEventListener("click",function(){off=false;apply();});
 /* picking a surah / collection in the full page goes straight back to reading */
 d.addEventListener("click",function(e){
