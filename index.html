@@ -8011,5 +8011,20 @@ if(window.MutationObserver)new MutationObserver(check).observe(de,{attributes:tr
 check();
 })();
 </script>
+
+<!-- Surah names: stop letters breaking mid-word on wide screens (All Surahs grid, sidebar list, search results) -->
+<style>
+.surah-grid{max-width:min(1360px,100%);grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)) !important;}
+.surah-card{min-width:0;}
+.surah-card .sc-info{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.surah-card .sc-info .en{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.surah-card .sc-info .meta{display:block;line-height:1.35;}
+.surah-card .sc-ar,.surah-card .mk{white-space:nowrap;flex:none;}
+.surah-card .sc-info .en,.surah-card .sc-info .meta,
+.surah-list .info .en,.surah-list .info .meta,
+.search-result-item.is-surah .info .en,.search-result-item.is-surah .info .meta{
+  overflow-wrap:normal;word-break:normal;hyphens:none;}
+@media (max-width:480px){.surah-grid{grid-template-columns:1fr !important;}}
+</style>
 </body>
 </html>
