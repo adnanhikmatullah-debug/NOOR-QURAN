@@ -7876,6 +7876,7 @@ function buildTools(){
     secTools.appendChild(jr);
   }
   if(row.children.length)secTools.insertBefore(row,secTools.firstChild);
+  if(window.noorReadSeg){var rw=mk("div",null,"rd-seg-wrap");rw.style.cssText="display:flex;flex-direction:column;gap:8px";rw.appendChild(mk("span",null,"rd-lbl","Reading style"));rw.appendChild(window.noorReadSeg());secTools.insertBefore(rw,secTools.firstChild);}
 }
 
 /* ---------- open / close ---------- */
@@ -8026,5 +8027,86 @@ check();
   overflow-wrap:normal;word-break:normal;hyphens:none;}
 @media (max-width:480px){.surah-grid{grid-template-columns:1fr !important;}}
 </style>
+
+<!-- ============================================================
+     SURAH READING STYLE: Book | Arabic only | With meaning (default)
+     ============================================================ -->
+<style>
+.rs-seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.rs-opt{min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid var(--line,rgba(244,205,122,.2));background:rgba(255,255,255,.05);
+  color:var(--parchment,#f3ead7);font-size:.82rem;font-weight:600;cursor:pointer;}
+.rs-opt:hover{background:rgba(244,205,122,.12);}
+.rs-opt.on{background:linear-gradient(135deg,var(--gold-light,#f4cd7a),var(--gold,#e0a93b));color:var(--night,#07130f);border-color:transparent;}
+.surah-header .tools .rs-seg{flex-basis:100%;}
+
+/* 2) Arabic only: no translation, notes, tafsir or verse buttons */
+html[data-read="arabic"] #surahPanel .ayah .translation,
+html[data-read="arabic"] #surahPanel .ayah .ayah-tools,
+html[data-read="arabic"] #surahPanel .ayah .note-box,
+html[data-read="arabic"] #surahPanel .ayah .tafsir-box{display:none !important;}
+html[data-read="arabic"] #surahPanel .ayah{padding-top:clamp(8px,1.6vw,14px) !important;padding-bottom:clamp(8px,1.6vw,14px) !important;}
+
+/* 1) Book: Arabic flows continuously like a mushaf page, verse numbers inline */
+html[data-read="book"] #surahPanel .ayah-list{display:block !important;direction:rtl;text-align:justify;text-justify:inter-word;
+  padding:clamp(18px,4vw,42px) clamp(14px,4vw,46px) !important;border:1px solid var(--line,rgba(244,205,122,.2));border-radius:var(--radius,18px);
+  background:var(--surface,rgba(255,255,255,.04));font-family:var(--font-scripture,'Amiri',serif);
+  font-size:calc(1.85rem * var(--scripture-scale,1));line-height:2.6;}
+html[data-read="book"] #surahPanel .ayah{display:inline !important;padding:0 !important;margin:0 !important;border:0 !important;box-shadow:none !important;}
+html[data-read="book"] #surahPanel .ayah:not(.ayah-flash):not(.playing){background:none !important;}
+html[data-read="book"] #surahPanel .ayah:not(.ayah-flash){animation:none !important;}
+html[data-read="book"] #surahPanel .ayah .arabic-text{display:inline !important;font-size:inherit !important;line-height:inherit !important;text-align:inherit !important;direction:rtl;}
+html[data-read="book"] #surahPanel .ayah .translation,
+html[data-read="book"] #surahPanel .ayah .ayah-tools,
+html[data-read="book"] #surahPanel .ayah .note-box,
+html[data-read="book"] #surahPanel .ayah .tafsir-box{display:none !important;}
+html[data-read="book"] #surahPanel .ayah .ayah-badge{width:30px !important;height:30px !important;font-size:.72rem !important;margin:0 .35em !important;vertical-align:middle;direction:ltr;}
+@media (max-width:520px){html[data-read="book"] #surahPanel .ayah-list{font-size:calc(1.55rem * var(--scripture-scale,1));line-height:2.5;}}
+</style>
+<script>
+(function(){"use strict";
+var KEY="noor_read_style_v1",de=document.documentElement;
+var MODES=[["book","📖 Book"],["arabic","ع Arabic only"],["default","☰ With meaning"]];
+function get(){try{var v=localStorage.getItem(KEY);return (v==="book"||v==="arabic")?v:"default";}catch(e){return "default";}}
+function put(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+function attr(v){if(v==="default")de.removeAttribute("data-read");else de.setAttribute("data-read",v);}
+var cur=get();attr(cur);
+function sync(){
+  document.querySelectorAll(".rs-opt").forEach(function(b){var on=b.dataset.rs===cur;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
+}
+function anchor(){
+  var hh=(parseInt(getComputedStyle(de).getPropertyValue("--header-h"),10)||60)+20,list=document.querySelectorAll("#ayahList .ayah");
+  for(var i=0;i<list.length;i++){if(list[i].getBoundingClientRect().bottom>hh)return {el:list[i],hh:hh};}
+  return null;
+}
+function setMode(v){
+  if(v===cur)return;
+  var a=anchor();cur=v;put(v);attr(v);sync();
+  if(a)requestAnimationFrame(function(){
+    var y=a.el.getBoundingClientRect().top+(window.pageYOffset||0)-a.hh;
+    try{window.scrollTo({top:Math.max(0,y),behavior:"instant"});}catch(e){window.scrollTo(0,Math.max(0,y));}
+  });
+}
+function seg(){
+  var w=document.createElement("div");w.className="rs-seg";w.setAttribute("role","group");w.setAttribute("aria-label","Reading style");
+  MODES.forEach(function(m){var b=document.createElement("button");b.type="button";b.className="rs-opt";b.dataset.rs=m[0];b.textContent=m[1];w.appendChild(b);});
+  sync();return w;
+}
+window.noorReadSeg=function(){var w=seg();sync();return w;};
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest(".rs-opt");
+  if(b){e.preventDefault();setMode(b.dataset.rs);}
+},true);
+/* also show the switch in the surah header (visible on the full page) */
+function inject(){
+  var t=document.querySelector("#surahPanel .surah-header .tools");
+  if(t&&!t.querySelector(".rs-seg")){t.appendChild(seg());sync();}
+}
+if(window.MutationObserver){
+  var sp=document.getElementById("surahPanel");
+  if(sp)new MutationObserver(function(){inject();}).observe(sp,{childList:true});
+}
+inject();sync();
+})();
+</script>
 </body>
 </html>
