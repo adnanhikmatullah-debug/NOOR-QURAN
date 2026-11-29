@@ -1,0 +1,29 @@
+name: Build hadith books
+on:
+  workflow_dispatch:
+    inputs:
+      books:
+        description: "all, or a list like: bukhari muslim abudawud"
+        default: "all"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build
+        env:
+          BOOKS: ${{ inputs.books }}
+        run: java tools/HadithBuilder.java $BOOKS
+      - name: Save results
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add hadith
+          git commit -m "Build hadith books" || echo "nothing to commit"
+          git push
