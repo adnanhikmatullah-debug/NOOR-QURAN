@@ -42,9 +42,9 @@ if(v==="on"||(v!=="off"&&low))document.documentElement.classList.add("lite");}ca
   --font-arabic:'Amiri', serif;
   --font-scripture:'Amiri', serif;   /* Arabic font for Quran, Hadith & Dua only (changed by the ع button) */
   --scripture-scale:1;
-  --font-display:'Cormorant Garamond', serif;
-  --font-ui:'Inter', sans-serif;
-  --font-bn:'Noto Sans Bengali','Inter', sans-serif;
+  --font-display:'Fraunces', serif;
+  --font-ui:'Plus Jakarta Sans', sans-serif;
+  --font-bn:'Noto Sans Bengali','Plus Jakarta Sans', sans-serif;
   --header-h:66px;
 }
 
@@ -1053,9 +1053,9 @@ footer nav a:hover{color:var(--gold-light);}
 .lang-more-label{margin:12px 0 6px;font-size:.72rem;color:var(--slate);}
 .lang-pop select{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid rgba(201,162,39,.35);background:var(--night);color:var(--parchment);font-size:.9rem;}
 .lang-pop .lang-note{margin-top:6px;font-size:.72rem;color:var(--gold-light);}
-html[lang="bn"]{--font-ui:'Inter','Noto Sans Bengali','Nirmala UI',sans-serif;}
-html[lang="ar"],html[lang="ur"]{--font-ui:'Inter','Segoe UI','Noto Naskh Arabic','Geeza Pro',Tahoma,sans-serif;}
-html[lang="hi"]{--font-ui:'Inter','Nirmala UI','Noto Sans Devanagari','Mangal',sans-serif;}
+html[lang="bn"]{--font-ui:'Plus Jakarta Sans','Noto Sans Bengali','Nirmala UI',sans-serif;}
+html[lang="ar"],html[lang="ur"]{--font-ui:'Plus Jakarta Sans','Segoe UI','Noto Naskh Arabic','Geeza Pro',Tahoma,sans-serif;}
+html[lang="hi"]{--font-ui:'Plus Jakarta Sans','Nirmala UI','Noto Sans Devanagari','Mangal',sans-serif;}
 
 /* ---- Prayer times & Qibla ---- */
 .pray-fab{
@@ -1744,9 +1744,10 @@ body{overflow-wrap:anywhere;text-rendering:optimizeSpeed;}
   width:100%;max-width:min(1180px,100%);
 }
 .content{min-height:var(--content-min,420px);padding:clamp(4px,1vw,10px);contain:layout style;}
-img,svg,video,canvas,iframe{max-width:100%;height:auto;}
-iframe{aspect-ratio:16/9;width:100%;height:auto;}
-.fv-frame iframe,.is-viewport img{aspect-ratio:16/9;object-fit:cover;}
+img,svg,video,canvas,iframe{max-width:100%;}
+img,video{height:auto;}
+.fv-frame iframe{aspect-ratio:16/9;width:100%;height:auto;}
+.is-viewport img{object-fit:cover;}
 @media (min-width:901px){
   .sidebar{height:var(--avail-h);max-height:var(--avail-h);}
 }
@@ -1867,7 +1868,7 @@ select,.translator-select,.sidebar-head input{border-radius:var(--r-ctl);backgro
 ::selection{background:var(--gold);color:var(--night);}
 /* fit fixes found while reviewing */
 .hero-shortcuts{max-width:1040px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
-.sidebar button{white-space:nowrap;flex:none;}
+.sidebar .empty-msg button{white-space:nowrap;flex:none;}
 .search-wrap{flex:1 1 180px;min-width:150px;}
 @media (max-width:1500px){#logoTag{display:none;}}
 
@@ -7625,13 +7626,14 @@ lazify(d);
 /* cheap frame-time probe: on slow devices switch to the app's existing Lite mode */
 try{
   if(localStorage.getItem("noor_lite_v1")===null&&!de.classList.contains("lite")){
-    var n=0,t0=0,slow=0;
-    (function tick(t){
-      if(t0){n++;if(t-t0>40)slow++;}t0=t;
-      if(n<90&&!d.hidden)return requestAnimationFrame(tick);
-      if(n>=60&&slow/n>.35)de.classList.add("lite");
-    })(0);
-    requestAnimationFrame(function(t){});
+    var run=function(){var n=0,t0=0,slow=0;
+      (function tick(t){
+        if(t0){n++;if(t-t0>40)slow++;}t0=t;
+        if(n<90&&!d.hidden)return requestAnimationFrame(tick);
+        if(n>=90&&slow/n>.5)de.classList.add("lite");
+      })(0);};
+    var go=function(){setTimeout(run,2500);};
+    if(d.readyState==="complete")go();else addEventListener("load",go,{once:true});
   }
 }catch(e){}
 measure();
@@ -7649,9 +7651,9 @@ addEventListener("scroll",function(){if(!tk)tk=requestAnimationFrame(prog);},{pa
 /* Hijri date under the clock */
 try{
   var tb=d.querySelector(".clock-widget .time-block");
-  if(tb){var hj=mk("div","hijri");tb.appendChild(hj);
+  if(tb){var hj=mk("div","hijri");hj.title="Islamic date (Umm al-Qura calendar). It can differ by a day from local moon sighting.";tb.appendChild(hj);
     var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"});
-    var up=function(){hj.textContent=f.format(new Date()).replace(/ AH$/," AH");};up();setInterval(up,6e4);}
+    var up=function(){hj.textContent=f.format(new Date());};up();setInterval(up,6e4);}
 }catch(e){}
 /* phone tab bar: forwards taps to the existing nav buttons */
 var tabs=[["home","🏠","Home"],["surahs","📖","Surahs"],["dua","🤲","Dua"],["hadith","📜","Hadith"],["menu","☰","More"]];
@@ -7667,7 +7669,8 @@ tabs.forEach(function(t){
 d.body.appendChild(nav);
 function sync(){
   var a=d.querySelector(".view-section.active"),v=a?a.id.replace("view-",""):"home";
-  Object.keys(btn).forEach(function(k){btn[k].classList.toggle("on",k===v);});
+  var known=["home","surahs","dua","hadith"];if(known.indexOf(v)<0)v="menu";
+  Object.keys(btn).forEach(function(k){var on=k===v;btn[k].classList.toggle("on",on);if(on)btn[k].setAttribute("aria-current","page");else btn[k].removeAttribute("aria-current");});
 }
 if(window.MutationObserver){var mo=new MutationObserver(sync);
   d.querySelectorAll(".view-section").forEach(function(n){mo.observe(n,{attributes:true,attributeFilter:["class"]});});}
@@ -7692,6 +7695,9 @@ if(window.MutationObserver)new MutationObserver(function(){if(st)return;st=setTi
   .observe(d.body,{childList:true,subtree:true,characterData:true});
 skScan();
 /* verse of the day: same verse all day, fetched once and kept for the day */
+function noBism(t){var W=["بسم","الله","الرحمن","الرحيم"],w=String(t).split(" ");if(w.length<=4)return t;
+  for(var i=0;i<4;i++){if(w[i].replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0622\u0623\u0625\u0671]/g,"\u0627")!==W[i])return t;}
+  return w.slice(4).join(" ");}
 (function(){
   var qs=d.getElementById("quoteStrip");if(!qs)return;
   var day=Math.floor(Date.now()/864e5),n=(day*37)%6236+1,KEY="noor_vod_v1",box=null;
@@ -7705,7 +7711,9 @@ skScan();
   if(!navigator.onLine)return;
   fetch("https://api.alquran.cloud/v1/ayah/"+n+"/editions/quran-uthmani,en.sahih").then(function(r){return r.json();}).then(function(j){
     var a=j&&j.data;if(!a||a.length<2)return;
-    var v={d:day,a:a[0].text,t:a[1].text,r:a[0].surah.englishName+" "+a[0].surah.number+":"+a[0].numberInSurah};
+    var tx=a[0].text,sn=a[0].surah.number;
+    if(a[0].numberInSurah===1&&sn!==1&&sn!==9)tx=noBism(tx);
+    var v={d:day,a:tx,t:a[1].text,r:a[0].surah.englishName+" "+a[0].surah.number+":"+a[0].numberInSurah};
     try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}
     show(v);
   }).catch(function(){});
