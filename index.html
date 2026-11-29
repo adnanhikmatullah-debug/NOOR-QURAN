@@ -1946,6 +1946,33 @@ button:active{transform:scale(.97);}
   #tabBar button.on{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--night);}
   .theme-fab,.pray-fab,.arfont-fab{bottom:calc(86px + env(safe-area-inset-bottom,0px)) !important;}
 }
+
+/* ============================================================
+   THEME v2 — round 4: back-to-top, verse of the day, loading shimmer
+   ============================================================ */
+#toTop{position:fixed;left:16px;bottom:22px;z-index:44;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(7,19,15,.92);color:var(--gold-light);font-size:1.2rem;font-weight:700;
+  display:grid;place-items:center;box-shadow:var(--shadow-sm);
+  opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .25s;}
+#toTop.show{opacity:1;transform:none;pointer-events:auto;}
+#toTop:hover{border-color:var(--gold);}
+@media (max-width:900px){#toTop{left:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));}}
+.vod{max-width:min(760px,100%);margin:18px auto 0;padding:clamp(18px,3vw,28px);text-align:center;
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:radial-gradient(ellipse at 50% 0,rgba(224,169,59,.14),transparent 70%),var(--surface);}
+.vod h2{margin:0 0 10px;font-size:1rem;font-weight:600;color:var(--slate);}
+.vod .v-ar{font-family:var(--font-scripture);font-size:clamp(1.5rem,3.6vw,2.1rem);line-height:2;color:var(--gold-light);direction:rtl;}
+.vod .v-tr{margin:6px auto 0;max-width:62ch;font-family:var(--font-display);font-style:italic;font-size:clamp(1rem,2vw,1.15rem);line-height:1.7;color:var(--parchment);}
+.vod .v-ref{margin-top:10px;font-size:.8rem;color:var(--emerald-light);}
+/* loading placeholders: bars with a moving highlight */
+@keyframes shim{from{background-position:100% 0;}to{background-position:-100% 0;}}
+.empty-msg.sk{
+  color:transparent !important;min-height:260px;
+  background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(244,205,122,.16) 50%,rgba(255,255,255,.05) 70%) 0 0/300% 100%;
+  -webkit-mask-image:repeating-linear-gradient(#000 0 46px,transparent 46px 60px);
+  mask-image:repeating-linear-gradient(#000 0 46px,transparent 46px 60px);
+  border-radius:var(--r-ctl);animation:shim 1.5s linear infinite;
+}
 </style>
 </head>
 <body>
@@ -7645,6 +7672,44 @@ function sync(){
 if(window.MutationObserver){var mo=new MutationObserver(sync);
   d.querySelectorAll(".view-section").forEach(function(n){mo.observe(n,{attributes:true,attributeFilter:["class"]});});}
 sync();
+})();
+</script>
+<script>
+/* Round 4: back-to-top, verse of the day, loading shimmer. */
+(function(){"use strict";
+var d=document;
+function mk(t,c,h){var e=d.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e;}
+/* back to top */
+var up=mk("button","","↑");up.id="toTop";up.type="button";up.setAttribute("aria-label","Back to top");
+d.body.appendChild(up);var tk=0;
+function vis(){tk=0;up.classList.toggle("show",scrollY>700);}
+addEventListener("scroll",function(){if(!tk)tk=requestAnimationFrame(vis);},{passive:true});
+up.addEventListener("click",function(){scrollTo({top:0,behavior:"smooth"});});
+/* loading shimmer: mark "Loading…" placeholders, unmark when the text changes */
+function skScan(){d.querySelectorAll(".empty-msg").forEach(function(n){n.classList.toggle("sk",/^\s*loading/i.test(n.textContent));});}
+var st=0;
+if(window.MutationObserver)new MutationObserver(function(){if(st)return;st=setTimeout(function(){st=0;skScan();},120);})
+  .observe(d.body,{childList:true,subtree:true,characterData:true});
+skScan();
+/* verse of the day: same verse all day, fetched once and kept for the day */
+(function(){
+  var qs=d.getElementById("quoteStrip");if(!qs)return;
+  var day=Math.floor(Date.now()/864e5),n=(day*37)%6236+1,KEY="noor_vod_v1",box=null;
+  function show(v){
+    if(box||!v||!v.a||!v.t)return;
+    box=mk("section","vod");box.appendChild(mk("h2","","Verse of the day"));
+    box.appendChild(mk("div","v-ar",v.a));box.appendChild(mk("div","v-tr",v.t));box.appendChild(mk("div","v-ref",v.r));
+    qs.parentNode.insertBefore(box,qs.nextSibling);
+  }
+  try{var c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.d===day){show(c);return;}}catch(e){}
+  if(!navigator.onLine)return;
+  fetch("https://api.alquran.cloud/v1/ayah/"+n+"/editions/quran-uthmani,en.sahih").then(function(r){return r.json();}).then(function(j){
+    var a=j&&j.data;if(!a||a.length<2)return;
+    var v={d:day,a:a[0].text,t:a[1].text,r:a[0].surah.englishName+" "+a[0].surah.number+":"+a[0].numberInSurah};
+    try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}
+    show(v);
+  }).catch(function(){});
+})();
 })();
 </script>
 <input type="file" id="backupFile" accept="application/json,.json" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
