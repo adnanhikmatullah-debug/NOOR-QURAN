@@ -1719,6 +1719,61 @@ html.lite .hl-book.skeleton, html.lite .hl-skel i{animation:none;}
   .hl-book, .hl-prog i{transition:none;}
   .hl-book.skeleton, .hl-skel i{animation:none;}
 }
+
+/* ============================================================
+   ADAPTIVE LAYOUT LAYER — sizes come from CSS + JS (see script at end)
+   --vh/--app-h/--avail-h are measured live by the layout engine.
+   ============================================================ */
+:root{
+  --fs-base:clamp(15px,.35vw + 14px,17.5px);
+  --gap:clamp(12px,2vw,22px);
+  --pad:clamp(12px,2.4vw,22px);
+  --hero-pt:clamp(28px,6vw,56px);
+  --avail-h:calc(100dvh - var(--header-h) - 40px);
+}
+html{font-size:var(--fs-base);scrollbar-gutter:stable;}
+body{overflow-wrap:anywhere;text-rendering:optimizeSpeed;}
+.hero{padding:var(--hero-pt) var(--pad) clamp(18px,3vw,34px);}
+.kaaba-wrap{width:clamp(96px,22vw,170px);margin-inline:auto;}
+.stats{gap:clamp(8px,1.6vw,16px);}
+.stat-card{padding:clamp(10px,1.8vw,18px);}
+.app{
+  grid-template-columns:clamp(240px,26vw,320px) minmax(0,1fr);
+  gap:var(--gap);padding:0 var(--pad);
+  width:100%;max-width:min(1180px,100%);
+}
+.content{min-height:var(--content-min,420px);padding:clamp(4px,1vw,10px);contain:layout style;}
+img,svg,video,canvas,iframe{max-width:100%;height:auto;}
+iframe{aspect-ratio:16/9;width:100%;height:auto;}
+.fv-frame iframe,.is-viewport img{aspect-ratio:16/9;object-fit:cover;}
+@media (min-width:901px){
+  .sidebar{height:var(--avail-h);max-height:var(--avail-h);}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);}
+  .content{min-height:calc(var(--app-h,100dvh) * .6);}
+}
+@media (max-width:480px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hero-shortcuts{gap:8px;}
+}
+/* skip rendering work for sections far off-screen */
+.view-section:not(.active){content-visibility:hidden;}
+.stats,.hero-shortcuts,.continue-card,.featured-video,.img-slider{content-visibility:auto;contain-intrinsic-size:auto 160px;}
+.surah-list{contain:content;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.surah-list li{content-visibility:auto;contain-intrinsic-size:auto 52px;}
+/* save battery/GPU while the tab is hidden or the user wants less motion */
+html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{animation-play-state:paused !important;}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+}
+html[data-density="compact"] .surah-list li{padding:8px;}
+html[data-density="wide"] .app{max-width:min(1360px,100%);}
+.app-toolbar{width:100%;max-width:min(1180px,100%);padding-inline:var(--pad);min-width:0;}
+.translator-field,.translator-field select{min-width:0;max-width:100%;}
+.mobile-browse-btn{max-width:100%;}
+html[data-density="wide"] .app-toolbar{max-width:min(1360px,100%);}
+html,body{overflow-x:clip;}
 </style>
 </head>
 <body>
@@ -1738,17 +1793,7 @@ html.lite .hl-book.skeleton, html.lite .hl-skel i{animation:none;}
 <!-- Mobile nav drawer -->
 <aside class="nav-drawer" id="navDrawer">
   <div class="drawer-brand" id="logoNameDrawer">Noor</div>
-  <button data-view="home" class="drawer-nav-btn active">Home · Qur'an</button>
-  <button data-view="surahs" class="drawer-nav-btn">All Surahs</button>
-  <button data-view="dua" class="drawer-nav-btn">Dua</button>
-  <button data-view="hadith" class="drawer-nav-btn">Hadith</button>
-  <button data-view="prayer" class="drawer-nav-btn">Prayer &amp; Qibla</button>
-  <button data-view="quiz" class="drawer-nav-btn">Quiz</button>
-  <button id="langDrawerBtn" type="button">🌐 Language</button>
-  <button data-lite-toggle id="liteDrawerBtn">⚡ Lite mode</button>
-  <button id="notesNavBtnMobile">My Notes</button>
-  <button id="bookmarksNavBtnMobile">Bookmarks</button>
-  <button data-view="admin" id="adminNavBtnMobile" class="drawer-nav-btn" style="display:none;">Admin</button>
+  <div id="drawerNav" style="display:contents"></div>
 </aside>
 
 <div class="wrap">
@@ -1770,17 +1815,7 @@ html.lite .hl-book.skeleton, html.lite .hl-skel i{animation:none;}
       <input id="globalSearch" type="text" placeholder="Search a surah or a verse (e.g. 'mercy', 'Yusuf')" autocomplete="off" aria-keyshortcuts="/">
       <div class="search-results hidden" id="searchResults"></div>
     </div>
-    <nav class="nav" id="mainNav">
-      <button data-view="home" class="active">Home</button>
-      <button data-view="surahs">All Surahs</button>
-      <button data-view="dua">Dua</button>
-      <button data-view="hadith">Hadith</button>
-      <button data-view="prayer">Prayer</button>
-      <button data-view="quiz">Quiz</button>
-      <button id="notesNavBtn">My Notes</button>
-      <button id="bookmarksNavBtn">Bookmarks</button>
-      <button data-view="admin" id="adminNavBtn" style="display:none;">Admin</button>
-    </nav>
+    <nav class="nav" id="mainNav"></nav>
     <button class="lang-btn" id="langBtn" type="button" aria-label="Language" title="Language">🌐 <span id="langBtnCode" data-notr>EN</span></button>
     <div id="authArea"></div>
   </header>
@@ -1831,20 +1866,9 @@ html.lite .hl-book.skeleton, html.lite .hl-skel i{animation:none;}
         <button class="qs-nav qs-next" id="quoteNext" aria-label="Next quote">›</button>
       </div>
 
-      <div class="stats">
-        <div class="stat-card"><b>114</b><span>Surahs</span></div>
-        <div class="stat-card"><b>6,236</b><span>Ayat</span></div>
-        <div class="stat-card"><b>30</b><span>Ajza'</span></div>
-        <div class="stat-card"><b id="statSaved">0</b><span>Your Notes</span></div>
-      </div>
+      <div class="stats" id="heroStats"></div>
 
-      <div class="hero-shortcuts">
-        <button class="shortcut-btn" data-view="surahs">📖 Browse All Surahs</button>
-        <button class="shortcut-btn emerald" data-view="dua">🤲 Explore Daily Dua</button>
-        <button class="shortcut-btn" data-view="hadith">📜 Read Hadith</button>
-        <button class="shortcut-btn emerald" data-view="prayer">🕌 Prayer Times &amp; Qibla</button>
-        <button class="shortcut-btn" data-view="quiz">🧠 Take the Qur'an Quiz</button>
-      </div>
+      <div class="hero-shortcuts" id="heroShortcuts"></div>
 
       <div class="continue-card hidden" id="continueCard">
         <div class="txt"><small>Continue reading</small><strong id="continueLabel">—</strong><span class="cprog" id="continueProg" hidden><b></b></span></div>
@@ -2272,6 +2296,32 @@ html.lite .hl-book.skeleton, html.lite .hl-skel i{animation:none;}
   </div>
 </div>
 
+<script>
+/* UI builder: nav, drawer, stats and shortcuts are generated here (JS) instead of written in HTML.
+   Text, ids and attributes are identical to the old markup, so translations and handlers keep working. */
+(function(){"use strict";
+var d=document;
+function mk(tag,o,txt){var e=d.createElement(tag);for(var k in o){if(k==="class")e.className=o[k];else if(k==="hidden")e.style.display="none";else e.setAttribute(k,o[k]===true?"":o[k]);}if(txt!=null)e.textContent=txt;return e;}
+function fill(id,list){var box=d.getElementById(id),f=d.createDocumentFragment();list.forEach(function(x){f.appendChild(x);});box.appendChild(f);}
+var views=[["home","Home","Home · Qur'an"],["surahs","All Surahs","All Surahs"],["dua","Dua","Dua"],["hadith","Hadith","Hadith"],["prayer","Prayer","Prayer & Qibla"],["quiz","Quiz","Quiz"]];
+/* top nav */
+fill("mainNav",views.map(function(v,i){return mk("button",{"data-view":v[0],"class":i?"":"active"},v[1]);}).concat([
+  mk("button",{id:"notesNavBtn"},"My Notes"),mk("button",{id:"bookmarksNavBtn"},"Bookmarks"),
+  mk("button",{"data-view":"admin",id:"adminNavBtn",hidden:1},"Admin")]));
+/* mobile drawer */
+fill("drawerNav",views.map(function(v,i){return mk("button",{"data-view":v[0],"class":"drawer-nav-btn"+(i?"":" active")},v[2]);}).concat([
+  mk("button",{id:"langDrawerBtn",type:"button"},"🌐 Language"),
+  mk("button",{"data-lite-toggle":"",id:"liteDrawerBtn"},"⚡ Lite mode"),
+  mk("button",{id:"notesNavBtnMobile"},"My Notes"),mk("button",{id:"bookmarksNavBtnMobile"},"Bookmarks"),
+  mk("button",{"data-view":"admin",id:"adminNavBtnMobile","class":"drawer-nav-btn",hidden:1},"Admin")]));
+/* stats */
+fill("heroStats",[["114","Surahs"],["6,236","Ayat"],["30","Ajza'"],["0","Your Notes","statSaved"]].map(function(x){
+  var c=mk("div",{"class":"stat-card"}),b=mk("b",x[2]?{id:x[2]}:{},x[0]);c.appendChild(b);c.appendChild(mk("span",{},x[1]));return c;}));
+/* hero shortcuts */
+fill("heroShortcuts",[["surahs","📖 Browse All Surahs"],["dua","🤲 Explore Daily Dua"],["hadith","📜 Read Hadith"],["prayer","🕌 Prayer Times & Qibla"],["quiz","🧠 Take the Qur'an Quiz"]].map(function(x,i){
+  return mk("button",{"class":"shortcut-btn"+(i%2?" emerald":""),"data-view":x[0]},x[1]);}));
+})();
+</script>
 <script>
 (function(){
   "use strict";
@@ -7337,6 +7387,55 @@ Object.assign(I18N_DICT, (function(){
   }
 
   document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+
+<script>
+/* Layout engine: measures the real viewport and writes CSS variables, so CSS does the sizing. */
+(function(){"use strict";
+var d=document,de=d.documentElement,raf=0;
+function measure(){raf=0;
+  var vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight),w=Math.round(vv?vv.width:innerWidth);
+  var hd=d.querySelector("header.topbar"),hh=hd?Math.round(hd.getBoundingClientRect().height):66;
+  var st=de.style;
+  st.setProperty("--vh",h*.01+"px");
+  st.setProperty("--app-h",h+"px");
+  st.setProperty("--header-h",hh+"px");
+  st.setProperty("--avail-h",Math.max(280,h-hh-40)+"px");
+  st.setProperty("--content-min",Math.max(420,h-hh-80)+"px");
+  de.dataset.density=w<420?"compact":w>1500?"wide":"regular";
+}
+function schedule(){if(!raf)raf=requestAnimationFrame(measure);}
+addEventListener("resize",schedule,{passive:true});
+addEventListener("orientationchange",schedule,{passive:true});
+if(window.visualViewport)visualViewport.addEventListener("resize",schedule,{passive:true});
+var hd=d.querySelector("header.topbar");
+if(hd&&window.ResizeObserver)new ResizeObserver(schedule).observe(hd);
+d.addEventListener("visibilitychange",function(){de.classList.toggle("tab-hidden",d.hidden);});
+/* lazy-load every image/iframe the app renders later */
+function lazify(root){
+  root.querySelectorAll("img:not([loading]),iframe:not([loading])").forEach(function(n){
+    n.loading="lazy";if(n.tagName==="IMG")n.decoding="async";
+  });
+}
+var q=0;
+if(window.MutationObserver)new MutationObserver(function(){
+  if(q)return;q=setTimeout(function(){q=0;lazify(d.body);},150);
+}).observe(d.body,{childList:true,subtree:true});
+lazify(d);
+/* cheap frame-time probe: on slow devices switch to the app's existing Lite mode */
+try{
+  if(localStorage.getItem("noor_lite_v1")===null&&!de.classList.contains("lite")){
+    var n=0,t0=0,slow=0;
+    (function tick(t){
+      if(t0){n++;if(t-t0>40)slow++;}t0=t;
+      if(n<90&&!d.hidden)return requestAnimationFrame(tick);
+      if(n>=60&&slow/n>.35)de.classList.add("lite");
+    })(0);
+    requestAnimationFrame(function(t){});
+  }
+}catch(e){}
+measure();
 })();
 </script>
 <input type="file" id="backupFile" accept="application/json,.json" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
