@@ -1560,6 +1560,165 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
   .ayah, .surah-card, .view-section.active{animation:none !important;}
   .ayah.ayah-flash{animation:none !important;background:rgba(201,162,39,.18);}
 }
+
+/* ============================================================
+   HADITH LIBRARY (v3): collection shelf, reader header, cards
+   Colours come from --accent / --accent-rgb, set per collection by JS.
+   ============================================================ */
+.hl-wrap{max-width:900px;margin:26px auto 0;padding:0 22px;}
+.hl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+.hl-title{font-family:var(--font-display);font-size:1.4rem;font-weight:700;margin:0;color:var(--parchment);letter-spacing:.01em;}
+
+/* ---- shelf: horizontal snap row on phones, grid on larger screens ---- */
+.hl-shelf{display:flex;gap:14px;overflow-x:auto;padding:8px 6px 18px;margin:0 -6px;scroll-snap-type:x proximity;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(201,162,39,.45) transparent;}
+.hl-shelf::-webkit-scrollbar{height:6px;}
+.hl-shelf::-webkit-scrollbar-thumb{background:rgba(201,162,39,.4);border-radius:3px;}
+@media (min-width:760px){
+  .hl-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));overflow:visible;padding-bottom:10px;}
+}
+.hl-book{--accent:#c9a227;--accent-rgb:201,162,39;
+  position:relative;flex:0 0 176px;scroll-snap-align:start;min-height:200px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;
+  padding:18px 14px 16px 24px;border-radius:16px;border:1px solid rgba(var(--accent-rgb),.38);
+  color:var(--parchment);cursor:pointer;font-family:var(--font-ui);overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(var(--accent-rgb),.30), transparent 62%),
+    linear-gradient(165deg, rgba(var(--accent-rgb),.16), rgba(255,255,255,.025) 55%, rgba(0,0,0,.22));
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;}
+.hl-book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;
+  background:linear-gradient(180deg, rgba(var(--accent-rgb),.95), rgba(var(--accent-rgb),.5));box-shadow:inset -2px 0 3px rgba(0,0,0,.3);}
+.hl-book::after{content:"";position:absolute;right:-30px;top:-30px;width:122px;height:122px;opacity:.2;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.3'%3E%3Crect x='22' y='22' width='56' height='56'/%3E%3Crect x='22' y='22' width='56' height='56' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='15'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;}
+.hl-book > *{position:relative;z-index:1;}
+@media (hover:hover){
+  .hl-book:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.35), 0 0 0 1px rgba(var(--accent-rgb),.55);}
+}
+.hl-book.active{border-color:rgba(var(--accent-rgb),.95);box-shadow:0 10px 30px rgba(var(--accent-rgb),.24), 0 0 0 1px rgba(var(--accent-rgb),.85);}
+.hl-book:focus-visible{outline:2px solid rgb(var(--accent-rgb));outline-offset:3px;}
+.hl-ar{font-family:var(--font-arabic);font-size:1.55rem;line-height:1.5;color:var(--parchment);}
+.hl-en{font-family:var(--font-display);font-weight:700;font-size:1.08rem;line-height:1.2;color:#fff;}
+.hl-author{font-size:.7rem;line-height:1.35;color:var(--parchment-dim);opacity:.85;}
+.hl-stats{margin-top:4px;font-size:.72rem;color:var(--parchment-dim);min-height:1em;}
+.hl-stats b{color:#fff;font-weight:700;}
+.hl-prog{display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px;}
+.hl-prog i{display:block;height:100%;width:0;background:rgb(var(--accent-rgb));border-radius:2px;transition:width .4s ease;}
+.hl-now{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;}
+.hl-now i{width:7px;height:7px;border-radius:50%;background:rgb(var(--accent-rgb));box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28);}
+.hl-book.skeleton{min-height:200px;border-color:rgba(255,255,255,.08);cursor:default;
+  background:linear-gradient(100deg, rgba(255,255,255,.04) 30%, rgba(255,255,255,.1) 50%, rgba(255,255,255,.04) 70%) 0 0/200% 100%;
+  animation:hlShimmer 1.4s linear infinite;}
+.hl-book.skeleton::before,.hl-book.skeleton::after{display:none;}
+@keyframes hlShimmer{to{background-position:-200% 0;}}
+
+/* ---- reader header ---- */
+.hl-reader[hidden]{display:none;}
+.hl-reader.is-empty .hl-head-wrap, .hl-reader.is-empty .bk-controls, .hl-reader.is-empty .hadith-count, .hl-reader.is-empty .bk-pager{display:none;}
+.hl-head-wrap{max-width:900px;margin:6px auto 0;padding:0 22px;}
+.hl-reader-head{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 22px;border-radius:18px;
+  border:1px solid rgba(var(--accent-rgb),.4);
+  background:radial-gradient(90% 140% at 0% 0%, rgba(var(--accent-rgb),.26), transparent 60%), linear-gradient(135deg, rgba(var(--accent-rgb),.12), rgba(255,255,255,.02));}
+.hl-reader-head::after{content:"";position:absolute;right:-34px;bottom:-40px;width:170px;height:170px;opacity:.12;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.2'%3E%3Crect x='22' y='22' width='56' height='56'/%3E%3Crect x='22' y='22' width='56' height='56' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='15'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;}
+.hl-rd-ar{font-family:var(--font-arabic);font-size:clamp(1.9rem,6vw,2.7rem);line-height:1.4;color:#fff;
+  text-shadow:0 2px 18px rgba(var(--accent-rgb),.55);position:relative;z-index:1;}
+.hl-rd-ar:empty{display:none;}
+.hl-rd-main{flex:1;min-width:170px;position:relative;z-index:1;}
+.hl-rd-main h2{margin:0;font-family:var(--font-display);font-size:1.45rem;color:var(--parchment);}
+.hl-rd-main p{margin:3px 0 0;font-size:.82rem;color:var(--parchment-dim);opacity:.9;}
+.hl-rd-main p:empty{display:none;}
+.hl-chips{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1;}
+.hl-chip{padding:5px 12px;border-radius:999px;font-size:.74rem;color:var(--parchment-dim);border:1px solid rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.12);}
+.hl-chip b{color:#fff;}
+.hl-chips:empty{display:none;}
+
+/* ---- controls: same ids as before, calmer styling ---- */
+.hl-reader .bk-controls{margin-top:14px;}
+.hl-reader .bk-select:focus,.hl-reader .bk-jump input:focus,.hl-reader .hadith-search input:focus{outline:none;border-color:rgb(var(--accent-rgb));box-shadow:0 0 0 3px rgba(var(--accent-rgb),.22);}
+.hl-reader .bk-btn{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.14);color:#fff;}
+.hl-reader .bk-btn:hover:not(:disabled){background:rgba(var(--accent-rgb),.28);}
+.hl-reader .bk-all{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(var(--accent-rgb),.4);background:rgba(255,255,255,.04);cursor:pointer;}
+.hl-reader .bk-all input{accent-color:rgb(var(--accent-rgb));}
+.bk-pager-top{margin:12px auto 0;}
+
+/* ---- hadith cards ---- */
+.hadith-card{border-left-color:rgb(var(--accent-rgb,201,162,39));}
+.hadith-card .hd-num{background:rgba(var(--accent-rgb,201,162,39),.2);color:#fff;border:1px solid rgba(var(--accent-rgb,201,162,39),.55);}
+.hadith-card .hd-title{color:var(--parchment);}
+.hadith-card.hd-hit{box-shadow:0 0 0 1px rgb(var(--accent-rgb,201,162,39)), 0 10px 28px rgba(var(--accent-rgb,201,162,39),.22);}
+.bk-card .translation{display:flex;gap:10px;align-items:flex-start;}
+.bk-card .translation .hd-t{flex:1;min-width:0;}
+.hd-lang{flex:none;margin-top:3px;padding:1px 7px;border-radius:999px;font-size:.62rem;letter-spacing:.06em;color:var(--slate);border:1px solid rgba(255,255,255,.18);}
+.hd-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);}
+.hd-foot .reference{margin:0;flex:1;min-width:150px;}
+.hd-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.hd-act{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.04);color:var(--parchment-dim);font-size:.76rem;font-family:var(--font-ui);text-decoration:none;cursor:pointer;}
+.hd-act:hover{border-color:rgba(var(--accent-rgb,201,162,39),.7);background:rgba(var(--accent-rgb,201,162,39),.16);color:#fff;}
+.hd-act .ic{font-size:.85rem;opacity:.85;}
+
+/* ============================================================
+   HADITH LIBRARY (v4): chapters drawer + grading chips
+   ============================================================ */
+.bk-chapters-btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+.bk-drawer{position:fixed;inset:0;z-index:200;display:flex;justify-content:flex-end;}
+.bk-drawer[hidden]{display:none;}
+.bk-drawer-backdrop{position:absolute;inset:0;background:rgba(4,10,18,.62);opacity:0;transition:opacity .2s ease;}
+.bk-drawer-panel{position:relative;width:min(420px,92vw);height:100%;display:flex;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(var(--accent-rgb,201,162,39),.16),transparent 220px),var(--night-2);
+  border-left:1px solid rgba(var(--accent-rgb,201,162,39),.5);box-shadow:var(--shadow-lg);
+  transform:translateX(100%);transition:transform .22s ease;}
+.bk-drawer.open .bk-drawer-backdrop{opacity:1;}
+.bk-drawer.open .bk-drawer-panel{transform:none;}
+.bk-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.bk-drawer-head h3{margin:0;font-family:var(--font-display);font-size:1.35rem;color:var(--parchment);}
+.bk-drawer-head small{display:block;font-family:var(--font-ui);font-size:.72rem;color:var(--parchment-dim);opacity:.85;margin-top:2px;}
+.bk-drawer-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--parchment);font-size:1rem;}
+.bk-drawer-x:hover{background:rgba(var(--accent-rgb,201,162,39),.25);}
+#bkDrawerFilter{width:100%;min-height:44px;padding:10px 16px;margin-bottom:10px;border-radius:999px;border:1px solid rgba(var(--accent-rgb,201,162,39),.45);
+  background:rgba(255,255,255,.05);color:var(--parchment);font-size:.9rem;font-family:var(--font-ui);}
+#bkDrawerFilter:focus{outline:none;border-color:rgb(var(--accent-rgb,201,162,39));box-shadow:0 0 0 3px rgba(var(--accent-rgb,201,162,39),.22);}
+.bk-drawer-list{list-style:none;margin:0;padding:0 2px 8px 0;overflow-y:auto;flex:1;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb,201,162,39),.5) transparent;}
+.bk-ch{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--parchment);font-family:var(--font-ui);font-size:.88rem;line-height:1.35;}
+.bk-ch:hover{border-color:rgba(var(--accent-rgb,201,162,39),.6);background:rgba(var(--accent-rgb,201,162,39),.12);}
+.bk-ch.active{border-color:rgb(var(--accent-rgb,201,162,39));background:rgba(var(--accent-rgb,201,162,39),.22);}
+.bk-ch .n{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:.76rem;font-weight:700;color:#fff;
+  background:rgba(var(--accent-rgb,201,162,39),.25);border:1px solid rgba(var(--accent-rgb,201,162,39),.55);}
+.bk-ch .t{flex:1;min-width:0;}
+.bk-ch .c{flex:none;font-size:.72rem;color:var(--parchment-dim);opacity:.85;}
+.bk-drawer-empty{padding:18px 6px;color:var(--slate);font-size:.85rem;}
+@media (max-width:520px){.bk-chapters-btn{flex:1;justify-content:center;}}
+
+/* grading chips (Sunan collections carry scholars' gradings) */
+.hd-grades{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;}
+.hd-grades-lbl{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-right:2px;}
+.hd-grade{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.72rem;line-height:1.4;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--parchment-dim);}
+.hd-grade b{font-weight:700;}
+.hd-grade i{width:7px;height:7px;border-radius:50%;background:currentColor;font-style:normal;}
+.hd-grade[data-g="sahih"]{color:var(--emerald-light);border-color:rgba(95,217,164,.55);background:rgba(31,174,122,.12);}
+.hd-grade[data-g="hasan"]{color:var(--gold-light);border-color:rgba(230,199,101,.55);background:rgba(201,162,39,.13);}
+.hd-grade[data-g="daif"]{color:#f0a58a;border-color:rgba(201,106,74,.65);background:rgba(201,106,74,.14);}
+html.lite .bk-drawer-panel,html.lite .bk-drawer-backdrop{transition:none;}
+@media (prefers-reduced-motion:reduce){.bk-drawer-panel,.bk-drawer-backdrop{transition:none;}}
+
+/* ---- loading skeleton ---- */
+.hl-skel{grid-column:1/-1;display:grid;gap:14px;}
+.hl-skel i{display:block;height:130px;border-radius:var(--radius);border:1px solid rgba(255,255,255,.06);
+  background:linear-gradient(100deg, rgba(255,255,255,.03) 30%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.03) 70%) 0 0/200% 100%;animation:hlShimmer 1.4s linear infinite;}
+
+@media (pointer:coarse){ .hl-book{min-height:204px;} .hd-act{min-height:44px;padding:8px 14px;} }
+@media (max-width:520px){ .hl-reader-head{padding:16px;gap:12px;} .hl-book{flex-basis:160px;} }
+html.lite .hl-book, html.lite .hl-prog i{transition:none;}
+html.lite .hl-book::after, html.lite .hl-reader-head::after{display:none;}
+html.lite .hl-book.skeleton, html.lite .hl-skel i{animation:none;}
+@media (prefers-reduced-motion: reduce){
+  .hl-book, .hl-prog i{transition:none;}
+  .hl-book.skeleton, .hl-skel i{animation:none;}
+}
 </style>
 </head>
 <body>
@@ -1784,25 +1943,38 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
   <section class="view-section" id="view-hadith">
     <div class="hadith-hero">
       <div class="glyph">قَالَ رَسُولُ اللَّهِ ﷺ</div>
-      <h1>Hadith</h1>
-      <p>Read Sahih al-Bukhari book by book in Arabic with English and বাংলা, search it, or jump to any hadith number. It loads one small part at a time, so it stays fast on older phones.</p>
+      <h1>Hadith Library</h1>
+      <p>Read the major hadith collections book by book in Arabic with English and বাংলা, search them, or jump to any hadith number. Each one loads a small part at a time, so it stays fast on older phones.</p>
     </div>
 
-    <div class="hadith-toolbar">
-      <div class="hd-tabs" id="hdTabs" role="tablist" aria-label="Hadith collections">
-        <button data-hdtab="bukhari" class="active" role="tab" aria-selected="true">Sahih al-Bukhari</button>
-        <button data-hdtab="featured" role="tab" aria-selected="false">Featured</button>
+    <!-- The shelf: one cover per collection (built by JS from hadith/collections.json) -->
+    <div class="hl-wrap">
+      <div class="hl-bar">
+        <h2 class="hl-title">Collections</h2>
+        <div class="hd-toggle" id="hadithLangToggle" role="group" aria-label="Hadith translation language">
+          <button data-lang="both" class="active">EN + বাংলা</button>
+          <button data-lang="en">English</button>
+          <button data-lang="bn">বাংলা</button>
+        </div>
       </div>
-      <div class="hd-toggle" id="hadithLangToggle" role="group" aria-label="Hadith translation language">
-        <button data-lang="both" class="active">EN + বাংলা</button>
-        <button data-lang="en">English</button>
-        <button data-lang="bn">বাংলা</button>
-      </div>
+      <div class="hl-shelf" id="hlShelf" role="tablist" aria-label="Hadith collections"></div>
     </div>
 
-    <!-- Full Sahih al-Bukhari (data loaded lazily from hadith/bukhari/) -->
-    <div id="hdPanelBukhari">
+    <!-- Reader for the open collection (data loaded lazily from hadith/<folder>/) -->
+    <div class="hl-reader" id="hdPanelLibrary" style="--accent:#c9a227;--accent-rgb:201,162,39">
+      <div class="hl-head-wrap">
+        <div class="hl-reader-head">
+          <div class="hl-rd-ar" id="hlRdAr" lang="ar"></div>
+          <div class="hl-rd-main">
+            <h2 id="hlRdName"></h2>
+            <p id="hlRdMeta"></p>
+          </div>
+          <div class="hl-chips" id="hlRdChips"></div>
+        </div>
+      </div>
+
       <div class="bk-controls">
+        <button class="bk-btn bk-chapters-btn" id="bkChaptersBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bkDrawer"><span aria-hidden="true">☰</span><span>Chapters</span></button>
         <select id="bkBook" class="bk-select" aria-label="Choose a book"></select>
         <div class="bk-jump">
           <input id="bkJump" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Go to #" aria-label="Go to hadith number" autocomplete="off">
@@ -1812,22 +1984,40 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
       <div class="bk-controls">
         <div class="hadith-search">
           <span class="search-icon" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);">⌕</span>
-          <input id="bkSearch" type="text" placeholder="Search text (English, বাংলা or Arabic)" autocomplete="off" aria-label="Search Sahih al-Bukhari">
+          <input id="bkSearch" type="text" placeholder="Search text (English, বাংলা or Arabic)" autocomplete="off" aria-label="Search this collection">
         </div>
         <label class="bk-all"><input type="checkbox" id="bkAll"> All books</label>
         <button class="bk-btn" id="bkSearchBtn" type="button">Search</button>
       </div>
       <div class="hadith-count" id="bkCount" aria-live="polite"></div>
-      <div class="hadith-list" id="bkList"><div class="dua-empty">Loading Sahih al-Bukhari…</div></div>
-      <div class="bk-pager">
-        <button class="bk-btn" id="bkPrev" type="button" aria-label="Previous page">‹ Prev</button>
-        <span id="bkPageInfo"></span>
-        <button class="bk-btn" id="bkNext" type="button" aria-label="Next page">Next ›</button>
+      <div class="bk-pager bk-pager-top" data-bkpager>
+        <button class="bk-btn" data-bkprev type="button" aria-label="Previous page">‹ Prev</button>
+        <span data-bkinfo></span>
+        <button class="bk-btn" data-bknext type="button" aria-label="Next page">Next ›</button>
+      </div>
+      <div class="hadith-list" id="bkList"></div>
+      <div class="bk-pager" data-bkpager>
+        <button class="bk-btn" data-bkprev type="button" aria-label="Previous page">‹ Prev</button>
+        <span data-bkinfo></span>
+        <button class="bk-btn" data-bknext type="button" aria-label="Next page">Next ›</button>
       </div>
     </div>
 
+    <!-- Chapters drawer: every book of the open collection, filterable -->
+    <div class="bk-drawer" id="bkDrawer" hidden style="--accent-rgb:201,162,39">
+      <div class="bk-drawer-backdrop" data-bkclose></div>
+      <aside class="bk-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="bkDrawerTitle">
+        <div class="bk-drawer-head">
+          <div><h3 id="bkDrawerTitle">Chapters</h3><small id="bkDrawerSub"></small></div>
+          <button type="button" class="bk-drawer-x" data-bkclose aria-label="Close chapters">✕</button>
+        </div>
+        <input id="bkDrawerFilter" type="search" placeholder="Filter chapters by name or number…" autocomplete="off" aria-label="Filter chapters">
+        <ol class="bk-drawer-list" id="bkDrawerList"></ol>
+      </aside>
+    </div>
+
     <!-- Hand-picked featured hadith (always available, works offline) -->
-    <div id="hdPanelFeatured" hidden>
+    <div id="hdPanelFeatured" style="--accent-rgb:95,217,164" hidden>
       <div class="hadith-toolbar" style="margin-top:12px;">
         <div class="hadith-search">
           <span class="search-icon" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);">⌕</span>
@@ -3279,6 +3469,28 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
     ["ta","தமிழ்"],["te","తెలుగు"],["pa","ਪੰਜਾਬੀ"],["ps","پښتو"],["so","Soomaali"],["ha","Hausa"],["uz","Oʻzbekcha"]];
   const I18N_DICT = {"Home":{"bn":"হোম","ar":"الرئيسية","ur":"ہوم","hi":"होम","id":"Beranda","tr":"Ana Sayfa"},"All Surahs":{"bn":"সব সূরা","ar":"كل السور","ur":"تمام سورتیں","hi":"सभी सूरह","id":"Semua Surah","tr":"Tüm Sureler"},"Dua":{"bn":"দোয়া","ar":"الأدعية","ur":"دعائیں","hi":"दुआ","id":"Doa","tr":"Dua"},"Hadith":{"bn":"হাদীস","ar":"الحديث","ur":"حدیث","hi":"हदीस","id":"Hadis","tr":"Hadis"},"Prayer":{"bn":"নামাজ","ar":"الصلاة","ur":"نماز","hi":"नमाज़","id":"Salat","tr":"Namaz"},"Quiz":{"bn":"কুইজ","ar":"اختبار","ur":"کوئز","hi":"क्विज़","id":"Kuis","tr":"Bilgi Yarışması"},"My Notes":{"bn":"আমার নোট","ar":"ملاحظاتي","ur":"میرے نوٹس","hi":"मेरे नोट्स","id":"Catatan Saya","tr":"Notlarım"},"Bookmarks":{"bn":"বুকমার্ক","ar":"العلامات المرجعية","ur":"بک مارکس","hi":"बुकमार्क","id":"Markah","tr":"Yer İmleri"},"Admin":{"bn":"অ্যাডমিন","ar":"المشرف","ur":"ایڈمن","hi":"एडमिन","id":"Admin","tr":"Yönetici"},"Home · Qur'an":{"bn":"হোম · কুরআন","ar":"الرئيسية · القرآن","ur":"ہوم · قرآن","hi":"होम · क़ुरआन","id":"Beranda · Al-Qur'an","tr":"Ana Sayfa · Kur'an"},"Prayer & Qibla":{"bn":"নামাজ ও কিবলা","ar":"الصلاة والقبلة","ur":"نماز اور قبلہ","hi":"नमाज़ और क़िब्ला","id":"Salat & Kiblat","tr":"Namaz ve Kıble"},"Qur'an":{"bn":"কুরআন","ar":"القرآن","ur":"قرآن","hi":"क़ुरआन","id":"Al-Qur'an","tr":"Kur'an"},"⚡ Lite mode":{"bn":"⚡ লাইট মোড","ar":"⚡ الوضع الخفيف","ur":"⚡ لائٹ موڈ","hi":"⚡ लाइट मोड","id":"⚡ Mode Ringan","tr":"⚡ Hafif mod"},"⚡ Lite mode: On":{"bn":"⚡ লাইট মোড: চালু","ar":"⚡ الوضع الخفيف: مفعّل","ur":"⚡ لائٹ موڈ: آن","hi":"⚡ लाइट मोड: चालू","id":"⚡ Mode Ringan: Aktif","tr":"⚡ Hafif mod: Açık"},"⚡ Lite mode: Off":{"bn":"⚡ লাইট মোড: বন্ধ","ar":"⚡ الوضع الخفيف: معطّل","ur":"⚡ لائٹ موڈ: آف","hi":"⚡ लाइट मोड: बंद","id":"⚡ Mode Ringan: Nonaktif","tr":"⚡ Hafif mod: Kapalı"},"Qur'an, Dua, Hadith & Knowledge":{"bn":"কুরআন, দোয়া, হাদীস ও জ্ঞান","ar":"القرآن والأدعية والحديث والعلم","ur":"قرآن، دعائیں، حدیث اور علم","hi":"क़ुरआन, दुआ, हदीस और इल्म","id":"Al-Qur'an, Doa, Hadis & Ilmu","tr":"Kur'an, Dua, Hadis ve İlim"},"Sign Up / Log In":{"bn":"সাইন আপ / লগ ইন","ar":"تسجيل / دخول","ur":"سائن اپ / لاگ ان","hi":"साइन अप / लॉग इन","id":"Daftar / Masuk","tr":"Kaydol / Giriş"},"Log out":{"bn":"লগ আউট","ar":"تسجيل الخروج","ur":"لاگ آؤٹ","hi":"लॉग आउट","id":"Keluar","tr":"Çıkış"},"Search a surah or a verse (e.g. 'mercy', 'Yusuf')":{"bn":"সূরা বা আয়াত খুঁজুন (যেমন 'mercy', 'Yusuf')","ar":"ابحث عن سورة أو آية (مثل 'mercy'، 'Yusuf')","ur":"سورت یا آیت تلاش کریں (جیسے 'mercy'، 'Yusuf')","hi":"सूरह या आयत खोजें (जैसे 'mercy', 'Yusuf')","id":"Cari surah atau ayat (mis. 'mercy', 'Yusuf')","tr":"Sure veya ayet ara (örn. 'mercy', 'Yusuf')"},"Filter by name, number or meaning…":{"bn":"নাম, নম্বর বা অর্থ দিয়ে ছাঁকুন…","ar":"صفِّ حسب الاسم أو الرقم أو المعنى…","ur":"نام، نمبر یا معنی سے فلٹر کریں…","hi":"नाम, नंबर या मतलब से छाँटें…","id":"Saring menurut nama, nomor, atau arti…","tr":"Ad, numara veya anlama göre filtrele…"},"Search a dua (e.g. 'sleep', 'travel')":{"bn":"দোয়া খুঁজুন (যেমন 'sleep', 'travel')","ar":"ابحث عن دعاء (مثل 'sleep'، 'travel')","ur":"دعا تلاش کریں (جیسے 'sleep'، 'travel')","hi":"दुआ खोजें (जैसे 'sleep', 'travel')","id":"Cari doa (mis. 'sleep', 'travel')","tr":"Dua ara (örn. 'sleep', 'travel')"},"Go to #":{"bn":"নম্বরে যান","ar":"اذهب إلى #","ur":"نمبر پر جائیں","hi":"नंबर पर जाएँ","id":"Ke #","tr":"Git #"},"Search text (English, বাংলা or Arabic)":{"bn":"লেখা খুঁজুন (ইংরেজি, বাংলা বা আরবি)","ar":"ابحث في النص (إنجليزي، بنغالي أو عربي)","ur":"متن تلاش کریں (انگریزی، بنگالی یا عربی)","hi":"टेक्स्ट खोजें (अंग्रेज़ी, बांग्ला या अरबी)","id":"Cari teks (Inggris, Bengali, atau Arab)","tr":"Metin ara (İngilizce, Bengalce veya Arapça)"},"Search featured hadith (e.g. 'anger', 'knowledge')":{"bn":"নির্বাচিত হাদীস খুঁজুন (যেমন 'anger', 'knowledge')","ar":"ابحث في الأحاديث المختارة (مثل 'anger'، 'knowledge')","ur":"منتخب احادیث تلاش کریں (جیسے 'anger'، 'knowledge')","hi":"चुनिंदा हदीस खोजें (जैसे 'anger', 'knowledge')","id":"Cari hadis pilihan (mis. 'anger', 'knowledge')","tr":"Seçilmiş hadisleri ara (örn. 'anger', 'knowledge')"},"Latitude":{"bn":"অক্ষাংশ","ar":"خط العرض","ur":"عرض بلد","hi":"अक्षांश","id":"Lintang","tr":"Enlem"},"Longitude":{"bn":"দ্রাঘিমাংশ","ar":"خط الطول","ur":"طول بلد","hi":"देशांतर","id":"Bujur","tr":"Boylam"},"Time zone, e.g. Asia/Dhaka":{"bn":"টাইম জোন, যেমন Asia/Dhaka","ar":"المنطقة الزمنية، مثل Asia/Dhaka","ur":"ٹائم زون، جیسے Asia/Dhaka","hi":"टाइम ज़ोन, जैसे Asia/Dhaka","id":"Zona waktu, mis. Asia/Dhaka","tr":"Saat dilimi, örn. Asia/Dhaka"},"Read. Understand. Return, daily.":{"bn":"পড়ুন। বুঝুন। প্রতিদিন ফিরে আসুন।","ar":"اقرأ. افهم. عُد كل يوم.","ur":"پڑھیں۔ سمجھیں۔ روز لوٹ آئیں۔","hi":"पढ़ें। समझें। रोज़ लौटें।","id":"Baca. Pahami. Kembali setiap hari.","tr":"Oku. Anla. Her gün geri dön."},"A quiet place to read the Qur'an surah by surah, learn what each one is about, search any verse in your chosen language, explore daily duas, and test what you know — everything saved right in your browser.":{"bn":"কুরআন সূরা ধরে ধরে পড়ার, প্রতিটি সূরার বিষয় জানার, পছন্দের ভাষায় যেকোনো আয়াত খোঁজার, দৈনন্দিন দোয়া দেখার এবং নিজের জ্ঞান যাচাই করার একটি শান্ত জায়গা — সবকিছু আপনার ব্রাউজারেই সংরক্ষিত।","ar":"مكان هادئ لقراءة القرآن سورةً سورة، ومعرفة موضوع كل سورة، والبحث عن أي آية بلغتك المفضلة، واستكشاف الأدعية اليومية، واختبار معلوماتك — وكل شيء محفوظ في متصفحك.","ur":"قرآن کو سورت بہ سورت پڑھنے، ہر سورت کا موضوع جاننے، اپنی پسند کی زبان میں کوئی بھی آیت تلاش کرنے، روزمرہ دعائیں دیکھنے اور اپنا علم آزمانے کی ایک پُرسکون جگہ — سب کچھ آپ کے براؤزر میں محفوظ۔","hi":"क़ुरआन को सूरह-दर-सूरह पढ़ने, हर सूरह का विषय जानने, अपनी पसंद की भाषा में कोई भी आयत खोजने, रोज़मर्रा की दुआएँ देखने और अपना इल्म परखने की एक शांत जगह — सब कुछ आपके ब्राउज़र में सुरक्षित।","id":"Tempat yang tenang untuk membaca Al-Qur'an surah demi surah, mempelajari isi tiap surah, mencari ayat dalam bahasa pilihan Anda, menjelajahi doa harian, dan menguji pengetahuan — semuanya tersimpan di peramban Anda.","tr":"Kur'an'ı sure sure okuyabileceğiniz, her surenin konusunu öğrenebileceğiniz, istediğiniz dilde ayet arayabileceğiniz, günlük dualara göz atıp bilginizi sınayabileceğiniz sakin bir yer — her şey tarayıcınızda saklanır."},"Auto-detect (your device)":{"bn":"স্বয়ংক্রিয় (আপনার ডিভাইস)","ar":"تلقائي (جهازك)","ur":"خودکار (آپ کا آلہ)","hi":"ऑटो (आपका डिवाइस)","id":"Otomatis (perangkat Anda)","tr":"Otomatik (cihazınız)"},"Surahs":{"bn":"সূরা","ar":"سورة","ur":"سورتیں","hi":"सूरह","id":"Surah","tr":"Sure"},"Ayat":{"bn":"আয়াত","ar":"آية","ur":"آیات","hi":"आयतें","id":"Ayat","tr":"Ayet"},"Ajza'":{"bn":"পারা","ar":"أجزاء","ur":"پارے","hi":"पारे","id":"Juz","tr":"Cüz"},"Your Notes":{"bn":"আপনার নোট","ar":"ملاحظاتك","ur":"آپ کے نوٹس","hi":"आपके नोट्स","id":"Catatan Anda","tr":"Notlarınız"},"📖 Browse All Surahs":{"bn":"📖 সব সূরা দেখুন","ar":"📖 تصفّح كل السور","ur":"📖 تمام سورتیں دیکھیں","hi":"📖 सभी सूरह देखें","id":"📖 Jelajahi Semua Surah","tr":"📖 Tüm Sureleri Gez"},"🤲 Explore Daily Dua":{"bn":"🤲 দৈনন্দিন দোয়া দেখুন","ar":"🤲 استكشف الأدعية اليومية","ur":"🤲 روزمرہ دعائیں دیکھیں","hi":"🤲 रोज़ की दुआएँ देखें","id":"🤲 Jelajahi Doa Harian","tr":"🤲 Günlük Duaları Keşfet"},"📜 Read Hadith":{"bn":"📜 হাদীস পড়ুন","ar":"📜 اقرأ الحديث","ur":"📜 حدیث پڑھیں","hi":"📜 हदीस पढ़ें","id":"📜 Baca Hadis","tr":"📜 Hadis Oku"},"🕌 Prayer Times & Qibla":{"bn":"🕌 নামাজের সময় ও কিবলা","ar":"🕌 مواقيت الصلاة والقبلة","ur":"🕌 نماز کے اوقات اور قبلہ","hi":"🕌 नमाज़ के वक़्त और क़िब्ला","id":"🕌 Jadwal Salat & Kiblat","tr":"🕌 Namaz Vakitleri ve Kıble"},"🧠 Take the Qur'an Quiz":{"bn":"🧠 কুরআন কুইজ দিন","ar":"🧠 ابدأ اختبار القرآن","ur":"🧠 قرآن کوئز دیں","hi":"🧠 क़ुरआन क्विज़ दें","id":"🧠 Ikuti Kuis Al-Qur'an","tr":"🧠 Kur'an Testini Çöz"},"Continue reading":{"bn":"পড়া চালিয়ে যান","ar":"تابع القراءة","ur":"پڑھنا جاری رکھیں","hi":"पढ़ना जारी रखें","id":"Lanjutkan membaca","tr":"Okumaya devam et"},"▶ Featured Video":{"bn":"▶ নির্বাচিত ভিডিও","ar":"▶ فيديو مميز","ur":"▶ نمایاں ویڈیو","hi":"▶ चुनिंदा वीडियो","id":"▶ Video Pilihan","tr":"▶ Öne Çıkan Video"},"☰ Browse Surahs":{"bn":"☰ সূরা তালিকা","ar":"☰ تصفّح السور","ur":"☰ سورتیں دیکھیں","hi":"☰ सूरह देखें","id":"☰ Telusuri Surah","tr":"☰ Sureleri Gez"},"Translation":{"bn":"অনুবাদ","ar":"الترجمة","ur":"ترجمہ","hi":"अनुवाद","id":"Terjemahan","tr":"Meal"},"⌕ Search verse text for this too →":{"bn":"⌕ এটির জন্য আয়াতের লেখাতেও খুঁজুন →","ar":"⌕ ابحث في نص الآيات عن هذا أيضًا →","ur":"⌕ آیات کے متن میں بھی تلاش کریں →","hi":"⌕ आयतों के पाठ में भी खोजें →","id":"⌕ Cari juga di teks ayat →","tr":"⌕ Ayet metninde de ara →"},"Could not load the surah list. Check your internet connection and reload.":{"bn":"সূরার তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার লোড করুন।","ar":"تعذّر تحميل قائمة السور. تحقق من اتصالك بالإنترنت وأعد التحميل.","ur":"سورتوں کی فہرست لوڈ نہ ہو سکی۔ انٹرنیٹ کنکشن دیکھیں اور دوبارہ لوڈ کریں۔","hi":"सूरह की सूची लोड नहीं हो सकी। इंटरनेट कनेक्शन जाँचें और दोबारा लोड करें।","id":"Daftar surah tidak dapat dimuat. Periksa koneksi internet lalu muat ulang.","tr":"Sure listesi yüklenemedi. İnternet bağlantınızı kontrol edip yeniden yükleyin."},"Retry":{"bn":"আবার চেষ্টা করুন","ar":"أعد المحاولة","ur":"دوبارہ کوشش کریں","hi":"फिर कोशिश करें","id":"Coba lagi","tr":"Yeniden dene"},"Try again":{"bn":"আবার চেষ্টা করুন","ar":"حاول مرة أخرى","ur":"دوبارہ کوشش کریں","hi":"फिर से कोशिश करें","id":"Coba lagi","tr":"Tekrar dene"},"↻ Try again":{"bn":"↻ আবার চেষ্টা করুন","ar":"↻ حاول مرة أخرى","ur":"↻ دوبارہ کوشش کریں","hi":"↻ फिर से कोशिश करें","id":"↻ Coba lagi","tr":"↻ Tekrar dene"},"Choose a surah to begin":{"bn":"শুরু করতে একটি সূরা বেছে নিন","ar":"اختر سورة لتبدأ","ur":"شروع کرنے کے لیے سورت منتخب کریں","hi":"शुरू करने के लिए सूरह चुनें","id":"Pilih surah untuk memulai","tr":"Başlamak için bir sure seçin"},"Pick one from the list, or search above for a word or theme.":{"bn":"তালিকা থেকে একটি বেছে নিন, অথবা উপরে কোনো শব্দ বা বিষয় খুঁজুন।","ar":"اختر من القائمة، أو ابحث أعلاه عن كلمة أو موضوع.","ur":"فہرست میں سے ایک چنیں، یا اوپر کوئی لفظ یا موضوع تلاش کریں۔","hi":"सूची से चुनें, या ऊपर कोई शब्द या विषय खोजें।","id":"Pilih dari daftar, atau cari kata atau tema di atas.","tr":"Listeden birini seçin ya da yukarıda bir kelime veya konu arayın."},"All 114 Surahs":{"bn":"১১৪টি সূরা","ar":"السور الـ114","ur":"تمام 114 سورتیں","hi":"सभी 114 सूरह","id":"Semua 114 Surah","tr":"114 Sûrenin Tamamı"},"Tap any surah to open it — jump straight to the reader.":{"bn":"যেকোনো সূরায় ট্যাপ করুন — সরাসরি পড়ার পাতায় যান।","ar":"اضغط على أي سورة لفتحها — وانتقل مباشرة إلى القارئ.","ur":"کسی بھی سورت پر ٹیپ کریں — سیدھا ریڈر میں جائیں۔","hi":"किसी भी सूरह पर टैप करें — सीधे रीडर में जाएँ।","id":"Ketuk surah mana pun untuk membukanya — langsung ke pembaca.","tr":"Açmak için herhangi bir sureye dokunun — doğrudan okuyucuya geçin."},"Loading surah list…":{"bn":"সূরার তালিকা লোড হচ্ছে…","ar":"جارٍ تحميل قائمة السور…","ur":"سورتوں کی فہرست لوڈ ہو رہی ہے…","hi":"सूरह की सूची लोड हो रही है…","id":"Memuat daftar surah…","tr":"Sure listesi yükleniyor…"},"★ Bookmarked":{"bn":"★ বুকমার্ক করা","ar":"★ تمت الإضافة","ur":"★ بک مارک ہو گیا","hi":"★ बुकमार्क हो गया","id":"★ Ditandai","tr":"★ Yer İmi Eklendi"},"☆ Bookmark":{"bn":"☆ বুকমার্ক","ar":"☆ إضافة علامة","ur":"☆ بک مارک","hi":"☆ बुकमार्क","id":"☆ Tandai","tr":"☆ Yer İmi"},"✎ Edit note":{"bn":"✎ নোট সম্পাদনা","ar":"✎ تعديل الملاحظة","ur":"✎ نوٹ ایڈٹ کریں","hi":"✎ नोट बदलें","id":"✎ Ubah catatan","tr":"✎ Notu düzenle"},"✎ Add note":{"bn":"✎ নোট যোগ করুন","ar":"✎ إضافة ملاحظة","ur":"✎ نوٹ شامل کریں","hi":"✎ नोट जोड़ें","id":"✎ Tambah catatan","tr":"✎ Not ekle"},"📖 Tafsir":{"bn":"📖 তাফসীর","ar":"📖 التفسير","ur":"📖 تفسیر","hi":"📖 तफ़सीर","id":"📖 Tafsir","tr":"📖 Tefsir"},"Cancel":{"bn":"বাতিল","ar":"إلغاء","ur":"منسوخ کریں","hi":"रद्द करें","id":"Batal","tr":"İptal"},"Save note":{"bn":"নোট সংরক্ষণ","ar":"حفظ الملاحظة","ur":"نوٹ محفوظ کریں","hi":"नोट सहेजें","id":"Simpan catatan","tr":"Notu kaydet"},"▶ Listen (Al-Afasy)":{"bn":"▶ শুনুন (আল-আফাসি)","ar":"▶ استمع (العفاسي)","ur":"▶ سنیں (العفاسی)","hi":"▶ सुनें (अल-अफ़ासी)","id":"▶ Dengarkan (Al-Afasy)","tr":"▶ Dinle (Al-Afasy)"},"↑ Top":{"bn":"↑ উপরে","ar":"↑ للأعلى","ur":"↑ اوپر","hi":"↑ ऊपर","id":"↑ Atas","tr":"↑ Yukarı"},"Loading tafsir…":{"bn":"তাফসীর লোড হচ্ছে…","ar":"جارٍ تحميل التفسير…","ur":"تفسیر لوڈ ہو رہی ہے…","hi":"तफ़सीर लोड हो रही है…","id":"Memuat tafsir…","tr":"Tefsir yükleniyor…"},"No tafsir has been added for this ayah yet.":{"bn":"এই আয়াতের জন্য এখনো কোনো তাফসীর যোগ করা হয়নি।","ar":"لم تُضف أي تفسير لهذه الآية بعد.","ur":"اس آیت کی کوئی تفسیر ابھی شامل نہیں کی گئی۔","hi":"इस आयत की कोई तफ़सीर अभी जोड़ी नहीं गई है।","id":"Belum ada tafsir untuk ayat ini.","tr":"Bu ayet için henüz tefsir eklenmedi."},"Meccan":{"bn":"মাক্কী","ar":"مكية","ur":"مکی","hi":"मक्की","id":"Makkiyah","tr":"Mekki"},"Medinan":{"bn":"মাদানী","ar":"مدنية","ur":"مدنی","hi":"मदनी","id":"Madaniyah","tr":"Medeni"},"\"{0}\" · {1} ayat · Revealed in {2}":{"bn":"\"{0}\" · {1}টি আয়াত · {2}","ar":"\"{0}\" · {1} آية · {2}","ur":"\"{0}\" · {1} آیات · {2}","hi":"\"{0}\" · {1} आयतें · {2}","id":"\"{0}\" · {1} ayat · {2}","tr":"\"{0}\" · {1} ayet · {2}"},"{0} · {1} ayat · {2}":{"bn":"{0} · {1}টি আয়াত · {2}","ar":"{0} · {1} آية · {2}","ur":"{0} · {1} آیات · {2}","hi":"{0} · {1} आयतें · {2}","id":"{0} · {1} ayat · {2}","tr":"{0} · {1} ayet · {2}"},"Daily Duas":{"bn":"দৈনন্দিন দোয়া","ar":"الأدعية اليومية","ur":"روزمرہ کی دعائیں","hi":"रोज़ की दुआएँ","id":"Doa Harian","tr":"Günlük Dualar"},"Short, authentic supplications for everyday moments — for waking, seeking knowledge, travelling, and rest — with Arabic, transliteration and translation.":{"bn":"দৈনন্দিন মুহূর্তের জন্য সংক্ষিপ্ত, প্রামাণ্য দোয়া — ঘুম থেকে ওঠা, জ্ঞান অর্জন, সফর ও বিশ্রামের জন্য — আরবি, উচ্চারণ ও অনুবাদসহ।","ar":"أدعية قصيرة صحيحة للحظات اليوم — عند الاستيقاظ وطلب العلم والسفر والنوم — مع النص العربي والنقل الصوتي والترجمة.","ur":"روزمرہ لمحات کے لیے مختصر مستند دعائیں — جاگنے، علم طلب کرنے، سفر اور آرام کے وقت — عربی متن، تلفظ اور ترجمہ کے ساتھ۔","hi":"रोज़मर्रा के पलों के लिए छोटी, प्रामाणिक दुआएँ — जागने, इल्म हासिल करने, सफ़र और आराम के लिए — अरबी, उच्चारण और अनुवाद के साथ।","id":"Doa-doa singkat yang sahih untuk momen sehari-hari — saat bangun, menuntut ilmu, bepergian, dan beristirahat — lengkap dengan teks Arab, transliterasi, dan terjemahan.","tr":"Günlük anlar için kısa, sahih dualar — uyanırken, ilim ararken, yolculukta ve dinlenirken — Arapça metin, okunuş ve meal ile."},"Showing {0} of {1}":{"bn":"{1}টির মধ্যে {0}টি দেখানো হচ্ছে","ar":"عرض {0} من {1}","ur":"{1} میں سے {0} دکھائے جا رہے ہیں","hi":"{1} में से {0} दिखाए जा रहे हैं","id":"Menampilkan {0} dari {1}","tr":"{1} içinden {0} gösteriliyor"},"Read Sahih al-Bukhari book by book in Arabic with English and বাংলা, search it, or jump to any hadith number. It loads one small part at a time, so it stays fast on older phones.":{"bn":"সহীহ বুখারী কিতাব ধরে ধরে আরবি, ইংরেজি ও বাংলায় পড়ুন, খুঁজুন, অথবা যেকোনো হাদীস নম্বরে যান। এটি একবারে অল্প অংশ লোড করে, তাই পুরনো ফোনেও দ্রুত চলে।","ar":"اقرأ صحيح البخاري كتابًا كتابًا بالعربية مع الترجمة الإنجليزية والبنغالية، وابحث فيه أو انتقل إلى أي رقم حديث. يُحمَّل جزء صغير في كل مرة، فيبقى سريعًا على الهواتف القديمة.","ur":"صحیح بخاری کو کتاب بہ کتاب عربی کے ساتھ انگریزی اور بنگالی میں پڑھیں، اس میں تلاش کریں یا کسی بھی حدیث نمبر پر جائیں۔ یہ ایک وقت میں چھوٹا سا حصہ لوڈ کرتا ہے، اس لیے پرانے فونز پر بھی تیز رہتا ہے۔","hi":"सहीह बुख़ारी को किताब-दर-किताब अरबी के साथ अंग्रेज़ी और बांग्ला में पढ़ें, उसमें खोजें, या किसी भी हदीस नंबर पर जाएँ। यह एक बार में छोटा हिस्सा लोड करता है, इसलिए पुराने फ़ोन पर भी तेज़ चलता है।","id":"Baca Sahih al-Bukhari kitab demi kitab dalam bahasa Arab beserta terjemahan Inggris dan Bengali, cari, atau langsung ke nomor hadis mana pun. Dimuat sedikit demi sedikit sehingga tetap cepat di ponsel lama.","tr":"Sahih-i Buhârî'yi kitap kitap Arapça metin ile İngilizce ve Bengalce olarak okuyun, içinde arama yapın veya herhangi bir hadis numarasına gidin. Her seferinde küçük bir bölüm yüklenir, bu yüzden eski telefonlarda da hızlı kalır."},"Featured":{"bn":"নির্বাচিত","ar":"مختارة","ur":"منتخب","hi":"चुनिंदा","id":"Pilihan","tr":"Öne Çıkanlar"},"Go":{"bn":"যান","ar":"اذهب","ur":"جائیں","hi":"जाएँ","id":"Pergi","tr":"Git"},"All books":{"bn":"সব কিতাব","ar":"كل الكتب","ur":"تمام کتابیں","hi":"सभी किताबें","id":"Semua kitab","tr":"Tüm kitaplar"},"Search":{"bn":"খুঁজুন","ar":"بحث","ur":"تلاش","hi":"खोजें","id":"Cari","tr":"Ara"},"Stop":{"bn":"থামান","ar":"إيقاف","ur":"روکیں","hi":"रोकें","id":"Berhenti","tr":"Durdur"},"Loading Sahih al-Bukhari…":{"bn":"সহীহ বুখারী লোড হচ্ছে…","ar":"جارٍ تحميل صحيح البخاري…","ur":"صحیح بخاری لوڈ ہو رہی ہے…","hi":"सहीह बुख़ारी लोड हो रही है…","id":"Memuat Sahih al-Bukhari…","tr":"Sahih-i Buhârî yükleniyor…"},"Loading…":{"bn":"লোড হচ্ছে…","ar":"جارٍ التحميل…","ur":"لوڈ ہو رہا ہے…","hi":"लोड हो रहा है…","id":"Memuat…","tr":"Yükleniyor…"},"‹ Prev":{"bn":"‹ আগে","ar":"‹ السابق","ur":"‹ پچھلا","hi":"‹ पिछला","id":"‹ Sebelumnya","tr":"‹ Önceki"},"Next ›":{"bn":"পরে ›","ar":"التالي ›","ur":"اگلا ›","hi":"अगला ›","id":"Berikutnya ›","tr":"Sonraki ›"},"Page {0} / {1}":{"bn":"পৃষ্ঠা {0} / {1}","ar":"صفحة {0} / {1}","ur":"صفحہ {0} / {1}","hi":"पृष्ठ {0} / {1}","id":"Halaman {0} / {1}","tr":"Sayfa {0} / {1}"},"Load more ({0} left)":{"bn":"আরও দেখুন ({0}টি বাকি)","ar":"عرض المزيد (متبقٍ {0})","ur":"مزید دیکھیں ({0} باقی)","hi":"और देखें ({0} बाकी)","id":"Muat lebih banyak (sisa {0})","tr":"Daha fazla yükle ({0} kaldı)"},"Load more":{"bn":"আরও দেখুন","ar":"عرض المزيد","ur":"مزید دیکھیں","hi":"और देखें","id":"Muat lebih banyak","tr":"Daha fazla yükle"},"Couldn’t load this part. Please check your connection.":{"bn":"এই অংশ লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করুন।","ar":"تعذّر تحميل هذا الجزء. تحقق من اتصالك.","ur":"یہ حصہ لوڈ نہ ہو سکا۔ اپنا کنکشن چیک کریں۔","hi":"यह हिस्सा लोड नहीं हो सका। अपना कनेक्शन जाँचें।","id":"Bagian ini tidak dapat dimuat. Periksa koneksi Anda.","tr":"Bu bölüm yüklenemedi. Bağlantınızı kontrol edin."},"No hadith match your search.":{"bn":"আপনার অনুসন্ধানের সাথে কোনো হাদীস মেলেনি।","ar":"لا توجد أحاديث مطابقة لبحثك.","ur":"آپ کی تلاش سے کوئی حدیث نہیں ملی۔","hi":"आपकी खोज से कोई हदीस नहीं मिली।","id":"Tidak ada hadis yang cocok dengan pencarian Anda.","tr":"Aramanızla eşleşen hadis bulunamadı."},"Arabic text and translations come from open hadith datasets and may differ slightly from printed editions. Please verify wording and numbering against sunnah.com before quoting.":{"bn":"আরবি পাঠ ও অনুবাদ উন্মুক্ত হাদীস ডেটাসেট থেকে নেওয়া এবং ছাপা সংস্করণ থেকে সামান্য ভিন্ন হতে পারে। উদ্ধৃত করার আগে অনুগ্রহ করে sunnah.com-এর সাথে শব্দ ও নম্বর মিলিয়ে নিন।","ar":"النصوص العربية والترجمات مأخوذة من قواعد بيانات حديثية مفتوحة وقد تختلف قليلًا عن الطبعات المطبوعة. يُرجى التحقق من الألفاظ والترقيم في sunnah.com قبل الاقتباس.","ur":"عربی متن اور تراجم کھلے حدیثی ڈیٹاسیٹس سے لیے گئے ہیں اور چھپے ہوئے ایڈیشنز سے کچھ مختلف ہو سکتے ہیں۔ نقل کرنے سے پہلے الفاظ اور نمبر sunnah.com سے ضرور ملا لیں۔","hi":"अरबी पाठ और अनुवाद खुले हदीस डेटासेट से लिए गए हैं और छपे संस्करणों से थोड़े अलग हो सकते हैं। उद्धृत करने से पहले शब्द और क्रमांक sunnah.com से ज़रूर मिला लें।","id":"Teks Arab dan terjemahan berasal dari dataset hadis terbuka dan dapat sedikit berbeda dari edisi cetak. Mohon periksa redaksi dan penomoran di sunnah.com sebelum mengutip.","tr":"Arapça metin ve çeviriler açık hadis veri setlerinden alınmıştır ve basılı baskılardan biraz farklı olabilir. Alıntı yapmadan önce lafızları ve numaraları lütfen sunnah.com üzerinden doğrulayın."},"{0} matches":{"bn":"{0}টি ফলাফল","ar":"{0} نتيجة","ur":"{0} نتائج","hi":"{0} परिणाम","id":"{0} hasil","tr":"{0} sonuç"},"Book {0}: {1} · hadith {2}–{3} ({4} in this book)":{"bn":"কিতাব {0}: {1} · হাদীস {2}–{3} (এই কিতাবে {4}টি)","ar":"الكتاب {0}: {1} · الأحاديث {2}–{3} (في هذا الكتاب {4})","ur":"کتاب {0}: {1} · احادیث {2}–{3} (اس کتاب میں {4})","hi":"किताब {0}: {1} · हदीस {2}–{3} (इस किताब में {4})","id":"Kitab {0}: {1} · hadis {2}–{3} ({4} dalam kitab ini)","tr":"Kitap {0}: {1} · hadis {2}–{3} (bu kitapta {4})"},"Sahih al-Bukhari {0} · Book {1}: {2}":{"bn":"সহীহ বুখারী {0} · কিতাব {1}: {2}","ar":"صحيح البخاري {0} · الكتاب {1}: {2}","ur":"صحیح بخاری {0} · کتاب {1}: {2}","hi":"सहीह बुख़ारी {0} · किताब {1}: {2}","id":"Sahih al-Bukhari {0} · Kitab {1}: {2}","tr":"Sahih-i Buhârî {0} · Kitap {1}: {2}"},"Book {0} · {1}":{"bn":"কিতাব {0} · {1}","ar":"الكتاب {0} · {1}","ur":"کتاب {0} · {1}","hi":"किताब {0} · {1}","id":"Kitab {0} · {1}","tr":"Kitap {0} · {1}"},"Qur'an Knowledge Quiz":{"bn":"কুরআন জ্ঞান কুইজ","ar":"اختبار معرفة القرآن","ur":"قرآنی معلومات کوئز","hi":"क़ुरआन ज्ञान क्विज़","id":"Kuis Pengetahuan Al-Qur'an","tr":"Kur'an Bilgi Yarışması"},"A short set of questions to test what you know about the Qur'an — its surahs, structure and history.":{"bn":"কুরআন সম্পর্কে আপনার জ্ঞান যাচাইয়ের জন্য কিছু সংক্ষিপ্ত প্রশ্ন — এর সূরা, গঠন ও ইতিহাস নিয়ে।","ar":"مجموعة قصيرة من الأسئلة لاختبار معرفتك بالقرآن — سوره وبنيته وتاريخه.","ur":"قرآن کے بارے میں آپ کی معلومات جانچنے کے لیے مختصر سوالات — اس کی سورتیں، ترتیب اور تاریخ۔","hi":"क़ुरआन के बारे में आपकी जानकारी परखने के लिए कुछ छोटे सवाल — इसकी सूरतें, बनावट और इतिहास।","id":"Beberapa pertanyaan singkat untuk menguji pengetahuan Anda tentang Al-Qur'an — surah, struktur, dan sejarahnya.","tr":"Kur'an hakkındaki bilginizi sınamak için kısa sorular — sureleri, yapısı ve tarihi."},"Question {0} of {1}":{"bn":"প্রশ্ন {0} / {1}","ar":"السؤال {0} من {1}","ur":"سوال {0} / {1}","hi":"प्रश्न {0} / {1}","id":"Pertanyaan {0} dari {1}","tr":"Soru {0} / {1}"},"Score {0}":{"bn":"স্কোর {0}","ar":"النتيجة {0}","ur":"اسکور {0}","hi":"स्कोर {0}","id":"Skor {0}","tr":"Puan {0}"},"Next question →":{"bn":"পরের প্রশ্ন →","ar":"السؤال التالي →","ur":"اگلا سوال →","hi":"अगला सवाल →","id":"Pertanyaan berikutnya →","tr":"Sonraki soru →"},"Well done!":{"bn":"চমৎকার!","ar":"أحسنت!","ur":"شاباش!","hi":"शाबाश!","id":"Bagus sekali!","tr":"Tebrikler!"},"Perfect score — MashaAllah!":{"bn":"পূর্ণ স্কোর — মাশাআল্লাহ!","ar":"درجة كاملة — ما شاء الله!","ur":"مکمل اسکور — ماشاء اللہ!","hi":"पूरे अंक — माशा अल्लाह!","id":"Skor sempurna — MasyaAllah!","tr":"Tam puan — Maşallah!"},"Great work — you know your Qur'an well.":{"bn":"দারুণ — আপনি কুরআন ভালোই জানেন।","ar":"عمل رائع — أنت تعرف القرآن جيدًا.","ur":"بہت خوب — آپ قرآن کو اچھی طرح جانتے ہیں۔","hi":"बहुत बढ़िया — आप क़ुरआन को अच्छी तरह जानते हैं।","id":"Kerja bagus — Anda memahami Al-Qur'an dengan baik.","tr":"Harika — Kur'an'ı iyi biliyorsunuz."},"Good effort — a little more reading will help.":{"bn":"ভালো চেষ্টা — আরেকটু পড়লে আরও ভালো হবে।","ar":"جهد طيب — مزيد من القراءة سيفيدك.","ur":"اچھی کوشش — تھوڑا اور پڑھنے سے فائدہ ہوگا۔","hi":"अच्छी कोशिश — थोड़ा और पढ़ने से मदद मिलेगी।","id":"Usaha bagus — sedikit membaca lagi akan membantu.","tr":"Güzel çaba — biraz daha okumak yardımcı olur."},"A good starting point — try reading a few surahs and take it again.":{"bn":"এটি একটি ভালো শুরু — কয়েকটি সূরা পড়ে আবার চেষ্টা করুন।","ar":"بداية جيدة — اقرأ بعض السور ثم أعد الاختبار.","ur":"اچھی شروعات — چند سورتیں پڑھ کر دوبارہ کوشش کریں۔","hi":"अच्छी शुरुआत — कुछ सूरह पढ़कर फिर से कोशिश करें।","id":"Awal yang baik — coba baca beberapa surah lalu ikuti lagi.","tr":"İyi bir başlangıç — birkaç sure okuyup tekrar deneyin."},"Correct":{"bn":"সঠিক","ar":"صحيح","ur":"درست","hi":"सही","id":"Benar","tr":"Doğru"},"Create your account":{"bn":"আপনার অ্যাকাউন্ট তৈরি করুন","ar":"أنشئ حسابك","ur":"اپنا اکاؤنٹ بنائیں","hi":"अपना अकाउंट बनाएँ","id":"Buat akun Anda","tr":"Hesabınızı oluşturun"},"Sign up to save your profile on this device. Register as admin to manage duas, quotes and quiz questions.":{"bn":"এই ডিভাইসে আপনার প্রোফাইল সংরক্ষণ করতে সাইন আপ করুন। দোয়া, উক্তি ও কুইজ প্রশ্ন পরিচালনা করতে অ্যাডমিন হিসেবে নিবন্ধন করুন।","ar":"سجّل لحفظ ملفك الشخصي على هذا الجهاز. سجّل كمشرف لإدارة الأدعية والاقتباسات وأسئلة الاختبار.","ur":"اس آلے پر اپنا پروفائل محفوظ کرنے کے لیے سائن اپ کریں۔ دعائیں، اقتباسات اور کوئز سوالات سنبھالنے کے لیے ایڈمن کے طور پر رجسٹر کریں۔","hi":"इस डिवाइस पर अपनी प्रोफ़ाइल सहेजने के लिए साइन अप करें। दुआएँ, उद्धरण और क्विज़ सवाल सँभालने के लिए एडमिन के रूप में रजिस्टर करें।","id":"Daftar untuk menyimpan profil Anda di perangkat ini. Daftar sebagai admin untuk mengelola doa, kutipan, dan soal kuis.","tr":"Profilinizi bu cihazda kaydetmek için kaydolun. Dua, söz ve test sorularını yönetmek için yönetici olarak kaydolun."},"Username":{"bn":"ব্যবহারকারীর নাম","ar":"اسم المستخدم","ur":"صارف نام","hi":"यूज़रनेम","id":"Nama pengguna","tr":"Kullanıcı adı"},"Password":{"bn":"পাসওয়ার্ড","ar":"كلمة المرور","ur":"پاس ورڈ","hi":"पासवर्ड","id":"Kata sandi","tr":"Parola"},"Register as site admin (manage content)":{"bn":"সাইট অ্যাডমিন হিসেবে নিবন্ধন (কনটেন্ট পরিচালনা)","ar":"سجّل كمشرف للموقع (إدارة المحتوى)","ur":"سائٹ ایڈمن کے طور پر رجسٹر کریں (مواد کا انتظام)","hi":"साइट एडमिन के रूप में रजिस्टर करें (सामग्री प्रबंधन)","id":"Daftar sebagai admin situs (kelola konten)","tr":"Site yöneticisi olarak kaydol (içerik yönetimi)"},"Sign Up":{"bn":"সাইন আপ","ar":"تسجيل","ur":"سائن اپ","hi":"साइन अप","id":"Daftar","tr":"Kaydol"},"Already have an account?":{"bn":"ইতিমধ্যে অ্যাকাউন্ট আছে?","ar":"لديك حساب بالفعل؟","ur":"پہلے سے اکاؤنٹ ہے؟","hi":"पहले से अकाउंट है?","id":"Sudah punya akun?","tr":"Zaten hesabınız var mı?"},"Log in":{"bn":"লগ ইন","ar":"تسجيل الدخول","ur":"لاگ ان کریں","hi":"लॉग इन करें","id":"Masuk","tr":"Giriş yap"},"Log In":{"bn":"লগ ইন","ar":"دخول","ur":"لاگ ان","hi":"लॉग इन","id":"Masuk","tr":"Giriş"},"New here?":{"bn":"নতুন?","ar":"جديد هنا؟","ur":"نئے ہیں؟","hi":"नए हैं?","id":"Baru di sini?","tr":"Burada yeni misiniz?"},"Sign up":{"bn":"সাইন আপ করুন","ar":"سجّل","ur":"سائن اپ کریں","hi":"साइन अप करें","id":"Daftar","tr":"Kaydolun"},"Incorrect username or password.":{"bn":"ব্যবহারকারীর নাম বা পাসওয়ার্ড ভুল।","ar":"اسم المستخدم أو كلمة المرور غير صحيحة.","ur":"صارف نام یا پاس ورڈ غلط ہے۔","hi":"यूज़रनेम या पासवर्ड गलत है।","id":"Nama pengguna atau kata sandi salah.","tr":"Kullanıcı adı veya parola hatalı."},"Please enter a username and password.":{"bn":"অনুগ্রহ করে ব্যবহারকারীর নাম ও পাসওয়ার্ড দিন।","ar":"يرجى إدخال اسم المستخدم وكلمة المرور.","ur":"براہ کرم صارف نام اور پاس ورڈ درج کریں۔","hi":"कृपया यूज़रनेम और पासवर्ड डालें।","id":"Masukkan nama pengguna dan kata sandi.","tr":"Lütfen kullanıcı adı ve parola girin."},"That username is already taken.":{"bn":"এই ব্যবহারকারীর নামটি আগেই নেওয়া হয়েছে।","ar":"اسم المستخدم هذا مستخدم بالفعل.","ur":"یہ صارف نام پہلے سے لیا جا چکا ہے۔","hi":"यह यूज़रनेम पहले से लिया जा चुका है।","id":"Nama pengguna itu sudah dipakai.","tr":"Bu kullanıcı adı zaten alınmış."},"No notes yet. Open a surah and tap \"Add note\" on any verse.":{"bn":"এখনো কোনো নোট নেই। কোনো সূরা খুলে যেকোনো আয়াতে \"নোট যোগ করুন\" ট্যাপ করুন।","ar":"لا توجد ملاحظات بعد. افتح سورة واضغط \"إضافة ملاحظة\" على أي آية.","ur":"ابھی کوئی نوٹ نہیں۔ کوئی سورت کھولیں اور کسی بھی آیت پر \"نوٹ شامل کریں\" ٹیپ کریں۔","hi":"अभी कोई नोट नहीं है। कोई सूरह खोलें और किसी भी आयत पर \"नोट जोड़ें\" टैप करें।","id":"Belum ada catatan. Buka surah dan ketuk \"Tambah catatan\" pada ayat mana pun.","tr":"Henüz not yok. Bir sure açıp herhangi bir ayette \"Not ekle\"ye dokunun."},"No bookmarks yet. Tap the ☆ next to any verse to save it here.":{"bn":"এখনো কোনো বুকমার্ক নেই। এখানে সংরক্ষণ করতে যেকোনো আয়াতের পাশের ☆ ট্যাপ করুন।","ar":"لا توجد علامات مرجعية بعد. اضغط ☆ بجانب أي آية لحفظها هنا.","ur":"ابھی کوئی بک مارک نہیں۔ کسی بھی آیت کے ساتھ ☆ ٹیپ کریں تاکہ وہ یہاں محفوظ ہو۔","hi":"अभी कोई बुकमार्क नहीं है। यहाँ सहेजने के लिए किसी भी आयत के पास ☆ टैप करें।","id":"Belum ada markah. Ketuk ☆ di samping ayat mana pun untuk menyimpannya di sini.","tr":"Henüz yer imi yok. Buraya kaydetmek için herhangi bir ayetin yanındaki ☆ simgesine dokunun."},"\"My Lord, increase me in knowledge.\" — Surah Ta-Ha, 20:114":{"bn":"\"হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।\" — সূরা ত্বা-হা, ২০:১১৪","ar":"\"رَبِّ زِدْنِي عِلْمًا\" — سورة طه، 20:114","ur":"\"اے میرے رب، میرے علم میں اضافہ فرما۔\" — سورۂ طٰہٰ، 20:114","hi":"\"ऐ मेरे रब, मेरा इल्म बढ़ा दे।\" — सूरह ता-हा, 20:114","id":"\"Ya Tuhanku, tambahkanlah ilmu kepadaku.\" — Surah Ta-Ha, 20:114","tr":"\"Rabbim, ilmimi artır.\" — Tâhâ Suresi, 20:114"},"Qur'an text and translations served via the public alquran.cloud API. Built for quiet, personal study.":{"bn":"কুরআনের পাঠ ও অনুবাদ পাবলিক alquran.cloud API থেকে নেওয়া। শান্ত, ব্যক্তিগত অধ্যয়নের জন্য তৈরি।","ar":"نص القرآن وترجماته من واجهة alquran.cloud العامة. صُنع للدراسة الشخصية الهادئة.","ur":"قرآن کا متن اور تراجم عوامی alquran.cloud API سے لیے گئے ہیں۔ پُرسکون، ذاتی مطالعے کے لیے بنایا گیا۔","hi":"क़ुरआन का पाठ और अनुवाद सार्वजनिक alquran.cloud API से लिए गए हैं। शांत, निजी अध्ययन के लिए बनाया गया।","id":"Teks dan terjemahan Al-Qur'an berasal dari API publik alquran.cloud. Dibuat untuk belajar pribadi yang tenang.","tr":"Kur'an metni ve meâlleri herkese açık alquran.cloud API'sinden alınır. Sakin, kişisel çalışma için hazırlandı."},"Design":{"bn":"ডিজাইন","ar":"التصميم","ur":"ڈیزائن","hi":"डिज़ाइन","id":"Desain","tr":"Tasarım"},"Colors":{"bn":"রং","ar":"الألوان","ur":"رنگ","hi":"रंग","id":"Warna","tr":"Renkler"},"Background":{"bn":"ব্যাকগ্রাউন্ড","ar":"الخلفية","ur":"بیک گراؤنڈ","hi":"बैकग्राउंड","id":"Latar","tr":"Arka Plan"},"Logo":{"bn":"লোগো","ar":"الشعار","ur":"لوگو","hi":"लोगो","id":"Logo","tr":"Logo"},"Ready-made themes":{"bn":"তৈরি থিম","ar":"سمات جاهزة","ur":"تیار تھیمز","hi":"तैयार थीम","id":"Tema siap pakai","tr":"Hazır temalar"},"Night Aurora":{"bn":"নাইট অরোরা","ar":"شفق الليل","ur":"نائٹ اورورا","hi":"नाइट अरोरा","id":"Aurora Malam","tr":"Gece Aurorası"},"Deep Space":{"bn":"গভীর মহাকাশ","ar":"الفضاء العميق","ur":"گہرا خلا","hi":"गहरा अंतरिक्ष","id":"Luar Angkasa","tr":"Derin Uzay"},"Emerald Dusk":{"bn":"পান্না গোধূলি","ar":"غسق الزمرد","ur":"زمردی شام","hi":"पन्ना गोधूलि","id":"Senja Zamrud","tr":"Zümrüt Alacakaranlık"},"Golden Sand":{"bn":"সোনালি বালি","ar":"الرمل الذهبي","ur":"سنہری ریت","hi":"सुनहरी रेत","id":"Pasir Emas","tr":"Altın Kum"},"Minimal Dark":{"bn":"মিনিমাল ডার্ক","ar":"داكن بسيط","ur":"سادہ ڈارک","hi":"मिनिमल डार्क","id":"Gelap Minimal","tr":"Sade Karanlık"},"Your own colors":{"bn":"নিজের রং","ar":"ألوانك الخاصة","ur":"اپنے رنگ","hi":"अपने रंग","id":"Warna Anda sendiri","tr":"Kendi renkleriniz"},"Accent":{"bn":"অ্যাকসেন্ট","ar":"اللون المميز","ur":"نمایاں رنگ","hi":"एक्सेंट","id":"Aksen","tr":"Vurgu"},"Auto":{"bn":"অটো","ar":"تلقائي","ur":"خودکار","hi":"ऑटो","id":"Otomatis","tr":"Otomatik"},"Dark shades work best. Light ones are darkened automatically so text stays readable.":{"bn":"গাঢ় রংই সবচেয়ে ভালো কাজ করে। হালকা রং স্বয়ংক্রিয়ভাবে গাঢ় করা হয়, যাতে লেখা পড়া যায়।","ar":"الألوان الداكنة هي الأفضل. تُغمَّق الألوان الفاتحة تلقائيًا ليبقى النص مقروءًا.","ur":"گہرے رنگ بہترین رہتے ہیں۔ ہلکے رنگ خود بخود گہرے کر دیے جاتے ہیں تاکہ متن پڑھا جا سکے۔","hi":"गहरे रंग सबसे अच्छे रहते हैं। हल्के रंग अपने-आप गहरे कर दिए जाते हैं ताकि लिखावट पढ़ी जा सके।","id":"Warna gelap paling cocok. Warna terang otomatis digelapkan agar teks tetap terbaca.","tr":"Koyu tonlar en iyisidir. Açık renkler, yazı okunabilir kalsın diye otomatik olarak koyulaştırılır."},"Pattern":{"bn":"প্যাটার্ন","ar":"النقش","ur":"پیٹرن","hi":"पैटर्न","id":"Pola","tr":"Desen"},"None":{"bn":"নেই","ar":"بدون","ur":"کوئی نہیں","hi":"कोई नहीं","id":"Tidak ada","tr":"Yok"},"Islamic star":{"bn":"ইসলামি তারা","ar":"نجمة إسلامية","ur":"اسلامی ستارہ","hi":"इस्लामी सितारा","id":"Bintang Islami","tr":"İslami yıldız"},"Honeycomb":{"bn":"মৌচাক","ar":"خلية النحل","ur":"شہد کا چھتہ","hi":"मधुमक्खी का छत्ता","id":"Sarang lebah","tr":"Petek"},"Overlapping circles":{"bn":"ওভারল্যাপিং বৃত্ত","ar":"دوائر متداخلة","ur":"باہم ملے دائرے","hi":"एक-दूसरे पर चढ़े गोले","id":"Lingkaran tumpang tindih","tr":"Kesişen daireler"},"Lattice":{"bn":"জালি","ar":"شبكة","ur":"جالی","hi":"जाली","id":"Kisi-kisi","tr":"Kafes"},"Crescents":{"bn":"অর্ধচন্দ্র","ar":"أهلّة","ur":"ہلال","hi":"अर्धचंद्र","id":"Bulan sabit","tr":"Hilaller"},"Dots":{"bn":"বিন্দু","ar":"نقاط","ur":"نقطے","hi":"बिंदु","id":"Titik","tr":"Noktalar"},"Triangles":{"bn":"ত্রিভুজ","ar":"مثلثات","ur":"تکون","hi":"त्रिभुज","id":"Segitiga","tr":"Üçgenler"},"Visibility":{"bn":"দৃশ্যমানতা","ar":"الظهور","ur":"نمائی","hi":"दृश्यता","id":"Visibilitas","tr":"Görünürlük"},"Size":{"bn":"আকার","ar":"الحجم","ur":"سائز","hi":"आकार","id":"Ukuran","tr":"Boyut"},"Color":{"bn":"রং","ar":"اللون","ur":"رنگ","hi":"रंग","id":"Warna","tr":"Renk"},"Gold":{"bn":"সোনালি","ar":"ذهبي","ur":"سنہری","hi":"सुनहरा","id":"Emas","tr":"Altın"},"Green":{"bn":"সবুজ","ar":"أخضر","ur":"سبز","hi":"हरा","id":"Hijau","tr":"Yeşil"},"White":{"bn":"সাদা","ar":"أبيض","ur":"سفید","hi":"सफ़ेद","id":"Putih","tr":"Beyaz"},"Effects":{"bn":"ইফেক্ট","ar":"المؤثرات","ur":"ایفیکٹس","hi":"इफ़ेक्ट","id":"Efek","tr":"Efektler"},"Aurora glow":{"bn":"অরোরা আভা","ar":"وهج الشفق","ur":"اورورا چمک","hi":"अरोरा की चमक","id":"Cahaya aurora","tr":"Aurora parıltısı"},"Twinkling stars":{"bn":"মিটমিটে তারা","ar":"نجوم متلألئة","ur":"ٹمٹماتے ستارے","hi":"टिमटिमाते तारे","id":"Bintang berkelip","tr":"Parıldayan yıldızlar"},"Soft grain texture":{"bn":"হালকা দানাদার টেক্সচার","ar":"نسيج حبيبي ناعم","ur":"ہلکی دانے دار ساخت","hi":"हल्की दानेदार बनावट","id":"Tekstur butiran lembut","tr":"Yumuşak tanecik dokusu"},"Turning effects off makes the site lighter on older phones.":{"bn":"ইফেক্ট বন্ধ করলে পুরনো ফোনে সাইট হালকা চলে।","ar":"إيقاف المؤثرات يجعل الموقع أخف على الهواتف القديمة.","ur":"ایفیکٹس بند کرنے سے سائٹ پرانے فونز پر ہلکی چلتی ہے۔","hi":"इफ़ेक्ट बंद करने से साइट पुराने फ़ोन पर हल्की चलती है।","id":"Mematikan efek membuat situs lebih ringan di ponsel lama.","tr":"Efektleri kapatmak siteyi eski telefonlarda hafifletir."},"Logo style":{"bn":"লোগোর ধরন","ar":"شكل الشعار","ur":"لوگو کا انداز","hi":"लोगो की शैली","id":"Gaya logo","tr":"Logo stili"},"Minaret":{"bn":"মিনার","ar":"مئذنة","ur":"مینار","hi":"मीनार","id":"Menara","tr":"Minare"},"Crescent":{"bn":"অর্ধচন্দ্র","ar":"هلال","ur":"ہلال","hi":"अर्धचंद्र","id":"Bulan sabit","tr":"Hilal"},"Star":{"bn":"তারা","ar":"نجمة","ur":"ستارہ","hi":"सितारा","id":"Bintang","tr":"Yıldız"},"Book":{"bn":"বই","ar":"كتاب","ur":"کتاب","hi":"किताब","id":"Buku","tr":"Kitap"},"Mosque":{"bn":"মসজিদ","ar":"مسجد","ur":"مسجد","hi":"मस्जिद","id":"Masjid","tr":"Cami"},"Lantern":{"bn":"ফানুস","ar":"فانوس","ur":"فانوس","hi":"फ़ानूस","id":"Lentera","tr":"Fener"},"Frame":{"bn":"ফ্রেম","ar":"الإطار","ur":"فریم","hi":"फ़्रेम","id":"Bingkai","tr":"Çerçeve"},"Circle":{"bn":"বৃত্ত","ar":"دائرة","ur":"دائرہ","hi":"गोला","id":"Lingkaran","tr":"Daire"},"Rounded":{"bn":"গোলাকার","ar":"مستدير","ur":"گول","hi":"गोल कोनों वाला","id":"Membulat","tr":"Yuvarlak"},"Name & tagline":{"bn":"নাম ও ট্যাগলাইন","ar":"الاسم والشعار النصي","ur":"نام اور ٹیگ لائن","hi":"नाम और टैगलाइन","id":"Nama & slogan","tr":"Ad ve slogan"},"Name":{"bn":"নাম","ar":"الاسم","ur":"نام","hi":"नाम","id":"Nama","tr":"Ad"},"Tagline":{"bn":"ট্যাগলাইন","ar":"الشعار النصي","ur":"ٹیگ لائن","hi":"टैगलाइन","id":"Slogan","tr":"Slogan"},"Show tagline":{"bn":"ট্যাগলাইন দেখান","ar":"إظهار الشعار النصي","ur":"ٹیگ لائن دکھائیں","hi":"टैगलाइन दिखाएँ","id":"Tampilkan slogan","tr":"Sloganı göster"},"Reset all design changes":{"bn":"সব ডিজাইন পরিবর্তন রিসেট করুন","ar":"إعادة ضبط كل تغييرات التصميم","ur":"تمام ڈیزائن تبدیلیاں ری سیٹ کریں","hi":"सभी डिज़ाइन बदलाव रीसेट करें","id":"Setel ulang semua perubahan desain","tr":"Tüm tasarım değişikliklerini sıfırla"},"Arabic font":{"bn":"আরবি ফন্ট","ar":"الخط العربي","ur":"عربی فونٹ","hi":"अरबी फ़ॉन्ट","id":"Font Arab","tr":"Arapça yazı tipi"},"Applies to Quran, Hadith and Dua text.":{"bn":"কুরআন, হাদীস ও দোয়ার লেখায় প্রযোজ্য।","ar":"ينطبق على نصوص القرآن والحديث والدعاء.","ur":"قرآن، حدیث اور دعا کے متن پر لاگو ہوتا ہے۔","hi":"क़ुरआन, हदीस और दुआ के पाठ पर लागू।","id":"Berlaku untuk teks Al-Qur'an, Hadis, dan Doa.","tr":"Kur'an, Hadis ve Dua metinlerine uygulanır."},"Salah times for your zone and the direction of the Qibla. Everything is calculated on your device, so it keeps working without internet once the page has loaded.":{"bn":"আপনার এলাকার নামাজের সময় ও কিবলার দিক। সবকিছু আপনার ডিভাইসেই হিসাব করা হয়, তাই পেজ একবার লোড হলে ইন্টারনেট ছাড়াও কাজ করে।","ar":"مواقيت الصلاة في منطقتك واتجاه القبلة. تُحسب كل المعلومات على جهازك، لذا تعمل دون إنترنت بعد تحميل الصفحة.","ur":"آپ کے علاقے کے نماز کے اوقات اور قبلے کی سمت۔ سب کچھ آپ کے آلے پر ہی شمار ہوتا ہے، اس لیے صفحہ لوڈ ہونے کے بعد انٹرنیٹ کے بغیر بھی چلتا ہے۔","hi":"आपके इलाक़े की नमाज़ के वक़्त और क़िब्ले की दिशा। सब कुछ आपके डिवाइस पर ही गणना होता है, इसलिए पेज लोड होने के बाद इंटरनेट के बिना भी चलता है।","id":"Jadwal salat untuk zona Anda dan arah kiblat. Semua dihitung di perangkat Anda, sehingga tetap berfungsi tanpa internet setelah halaman dimuat.","tr":"Bölgeniz için namaz vakitleri ve kıble yönü. Her şey cihazınızda hesaplanır; sayfa yüklendikten sonra internet olmadan da çalışır."},"Zone":{"bn":"এলাকা","ar":"المنطقة","ur":"علاقہ","hi":"इलाक़ा","id":"Zona","tr":"Bölge"},"📍 Use my location":{"bn":"📍 আমার অবস্থান ব্যবহার করুন","ar":"📍 استخدم موقعي","ur":"📍 میرا مقام استعمال کریں","hi":"📍 मेरी लोकेशन इस्तेमाल करें","id":"📍 Gunakan lokasi saya","tr":"📍 Konumumu kullan"},"Next prayer":{"bn":"পরবর্তী নামাজ","ar":"الصلاة القادمة","ur":"اگلی نماز","hi":"अगली नमाज़","id":"Salat berikutnya","tr":"Sonraki namaz"},"Today":{"bn":"আজ","ar":"اليوم","ur":"آج","hi":"आज","id":"Hari ini","tr":"Bugün"},"Qibla direction":{"bn":"কিবলার দিক","ar":"اتجاه القبلة","ur":"قبلے کی سمت","hi":"क़िब्ले की दिशा","id":"Arah kiblat","tr":"Kıble yönü"},"from North, clockwise":{"bn":"উত্তর থেকে ঘড়ির কাঁটার দিকে","ar":"من الشمال باتجاه عقارب الساعة","ur":"شمال سے گھڑی کی سمت میں","hi":"उत्तर से घड़ी की दिशा में","id":"dari Utara, searah jarum jam","tr":"Kuzeyden saat yönünde"},"to the Kaaba":{"bn":"কাবা পর্যন্ত","ar":"إلى الكعبة","ur":"کعبہ تک","hi":"काबा तक","id":"ke Ka'bah","tr":"Kâbe'ye"},"{0} km":{"bn":"{0} কিমি","ar":"{0} كم","ur":"{0} کلومیٹر","hi":"{0} किमी","id":"{0} km","tr":"{0} km"},"🧭 Start live compass":{"bn":"🧭 লাইভ কম্পাস চালু করুন","ar":"🧭 تشغيل البوصلة المباشرة","ur":"🧭 لائیو کمپاس شروع کریں","hi":"🧭 लाइव कम्पास शुरू करें","id":"🧭 Mulai kompas langsung","tr":"🧭 Canlı pusulayı başlat"},"■ Stop compass":{"bn":"■ কম্পাস বন্ধ করুন","ar":"■ إيقاف البوصلة","ur":"■ کمپاس بند کریں","hi":"■ कम्पास बंद करें","id":"■ Hentikan kompas","tr":"■ Pusulayı durdur"},"Hold your phone flat and away from magnets or metal. If the needle drifts, move the phone in a figure 8 to calibrate it.":{"bn":"ফোনটি সমতলভাবে ধরুন এবং চুম্বক বা ধাতু থেকে দূরে রাখুন। কাঁটা সরে গেলে ক্যালিব্রেট করতে ফোনটি ৮-এর মতো করে ঘোরান।","ar":"أمسك هاتفك بشكل مسطح وبعيدًا عن المغناطيس أو المعادن. إذا انحرفت الإبرة فحرّك الهاتف على شكل 8 للمعايرة.","ur":"اپنا فون سیدھا اور مقناطیس یا دھات سے دور رکھیں۔ اگر سوئی بھٹکے تو کیلیبریٹ کرنے کے لیے فون کو 8 کی شکل میں گھمائیں۔","hi":"अपना फ़ोन सीधा और चुंबक या धातु से दूर पकड़ें। अगर सुई भटके तो कैलिब्रेट करने के लिए फ़ोन को 8 की शक्ल में घुमाएँ।","id":"Pegang ponsel secara datar dan jauhkan dari magnet atau logam. Jika jarum melenceng, gerakkan ponsel membentuk angka 8 untuk kalibrasi.","tr":"Telefonunuzu düz tutun ve mıknatıs veya metalden uzak tutun. İbre şaşarsa kalibre etmek için telefonu 8 şeklinde hareket ettirin."},"You are facing the Qibla ✓":{"bn":"আপনি কিবলার দিকে মুখ করে আছেন ✓","ar":"أنت تواجه القبلة ✓","ur":"آپ قبلے کی طرف رخ کیے ہوئے ہیں ✓","hi":"आप क़िब्ले की ओर मुँह किए हैं ✓","id":"Anda menghadap kiblat ✓","tr":"Kıbleye dönüksünüz ✓"},"Turn until the Kaaba icon points straight up":{"bn":"কাবার আইকন সোজা উপরে না আসা পর্যন্ত ঘুরুন","ar":"استدر حتى تشير أيقونة الكعبة إلى الأعلى مباشرة","ur":"اس وقت تک گھومیں جب تک کعبہ کا نشان سیدھا اوپر نہ ہو جائے","hi":"तब तक घूमें जब तक काबा का आइकन सीधा ऊपर न हो जाए","id":"Putar hingga ikon Ka'bah menunjuk lurus ke atas","tr":"Kâbe simgesi tam yukarıyı gösterene kadar dönün"},"Looking for compass…":{"bn":"কম্পাস খোঁজা হচ্ছে…","ar":"جارٍ البحث عن البوصلة…","ur":"کمپاس تلاش کیا جا رہا ہے…","hi":"कम्पास खोजा जा रहा है…","id":"Mencari kompas…","tr":"Pusula aranıyor…"},"No compass sensor found on this device. Use the fixed bearing above with a physical compass.":{"bn":"এই ডিভাইসে কম্পাস সেন্সর পাওয়া যায়নি। ওপরের নির্দিষ্ট দিকটি একটি সাধারণ কম্পাসের সাথে ব্যবহার করুন।","ar":"لم يُعثر على مستشعر بوصلة في هذا الجهاز. استخدم الاتجاه الثابت أعلاه مع بوصلة فعلية.","ur":"اس آلے میں کمپاس سینسر نہیں ملا۔ اوپر دی گئی مقررہ سمت کو اصل کمپاس کے ساتھ استعمال کریں۔","hi":"इस डिवाइस में कम्पास सेंसर नहीं मिला। ऊपर दी गई तय दिशा को असली कम्पास के साथ इस्तेमाल करें।","id":"Sensor kompas tidak ditemukan di perangkat ini. Gunakan arah tetap di atas dengan kompas fisik.","tr":"Bu cihazda pusula sensörü bulunamadı. Yukarıdaki sabit yönü gerçek bir pusulayla kullanın."},"Compass permission was denied.":{"bn":"কম্পাসের অনুমতি দেওয়া হয়নি।","ar":"تم رفض إذن البوصلة.","ur":"کمپاس کی اجازت مسترد کر دی گئی۔","hi":"कम्पास की अनुमति नहीं दी गई।","id":"Izin kompas ditolak.","tr":"Pusula izni reddedildi."},"Manual settings":{"bn":"ম্যানুয়াল সেটিংস","ar":"إعدادات يدوية","ur":"دستی سیٹنگز","hi":"मैन्युअल सेटिंग्स","id":"Pengaturan manual","tr":"Manuel ayarlar"},"Method":{"bn":"পদ্ধতি","ar":"الطريقة","ur":"طریقہ","hi":"विधि","id":"Metode","tr":"Yöntem"},"Asr time":{"bn":"আসরের সময়","ar":"وقت العصر","ur":"عصر کا وقت","hi":"असर का वक़्त","id":"Waktu Asar","tr":"İkindi vakti"},"Auto (best for this zone)":{"bn":"অটো (এই এলাকার জন্য সেরা)","ar":"تلقائي (الأنسب لهذه المنطقة)","ur":"خودکار (اس علاقے کے لیے بہترین)","hi":"ऑटो (इस इलाक़े के लिए सबसे अच्छा)","id":"Otomatis (terbaik untuk zona ini)","tr":"Otomatik (bu bölge için en uygunu)"},"Standard (Shafi, Maliki, Hanbali)":{"bn":"সাধারণ (শাফিয়ী, মালিকী, হাম্বলী)","ar":"القياسي (الشافعي والمالكي والحنبلي)","ur":"معیاری (شافعی، مالکی، حنبلی)","hi":"मानक (शाफ़ई, मालिकी, हंबली)","id":"Standar (Syafi'i, Maliki, Hanbali)","tr":"Standart (Şafii, Maliki, Hanbeli)"},"Hanafi":{"bn":"হানাফি","ar":"الحنفي","ur":"حنفی","hi":"हनफ़ी","id":"Hanafi","tr":"Hanefi"},"Clock":{"bn":"ঘড়ি","ar":"الساعة","ur":"گھڑی","hi":"घड़ी","id":"Jam","tr":"Saat"},"12-hour":{"bn":"১২ ঘণ্টা","ar":"12 ساعة","ur":"12 گھنٹے","hi":"12 घंटे","id":"12 jam","tr":"12 saat"},"24-hour":{"bn":"২৪ ঘণ্টা","ar":"24 ساعة","ur":"24 گھنٹے","hi":"24 घंटे","id":"24 jam","tr":"24 saat"},"Hijri date":{"bn":"হিজরি তারিখ","ar":"التاريخ الهجري","ur":"ہجری تاریخ","hi":"हिजरी तारीख़","id":"Tanggal Hijriah","tr":"Hicri tarih"},"−1 day":{"bn":"−১ দিন","ar":"−1 يوم","ur":"−1 دن","hi":"−1 दिन","id":"−1 hari","tr":"−1 gün"},"No change":{"bn":"পরিবর্তন নেই","ar":"بدون تغيير","ur":"کوئی تبدیلی نہیں","hi":"कोई बदलाव नहीं","id":"Tanpa perubahan","tr":"Değişiklik yok"},"+1 day":{"bn":"+১ দিন","ar":"+1 يوم","ur":"+1 دن","hi":"+1 दिन","id":"+1 hari","tr":"+1 gün"},"Adjust minutes":{"bn":"মিনিট সমন্বয়","ar":"ضبط الدقائق","ur":"منٹ ایڈجسٹ کریں","hi":"मिनट एडजस्ट करें","id":"Sesuaikan menit","tr":"Dakika ayarı"},"Reset adjustments":{"bn":"সমন্বয় রিসেট","ar":"إعادة ضبط التعديلات","ur":"ایڈجسٹمنٹ ری سیٹ کریں","hi":"एडजस्टमेंट रीसेट करें","id":"Setel ulang penyesuaian","tr":"Ayarları sıfırla"},"Custom coordinates":{"bn":"নিজস্ব স্থানাঙ্ক","ar":"إحداثيات مخصصة","ur":"اپنے کوآرڈینیٹس","hi":"कस्टम निर्देशांक","id":"Koordinat kustom","tr":"Özel koordinatlar"},"Use these coordinates":{"bn":"এই স্থানাঙ্ক ব্যবহার করুন","ar":"استخدم هذه الإحداثيات","ur":"یہ کوآرڈینیٹس استعمال کریں","hi":"ये निर्देशांक इस्तेमाल करें","id":"Gunakan koordinat ini","tr":"Bu koordinatları kullan"},"Times are calculated from the sun's position and can differ by a few minutes from your local mosque or timetable. Use the adjust-minutes boxes to match your local timetable.":{"bn":"সময় সূর্যের অবস্থান থেকে হিসাব করা হয়েছে এবং আপনার স্থানীয় মসজিদ বা সময়সূচি থেকে কয়েক মিনিট আলাদা হতে পারে। স্থানীয় সময়সূচির সাথে মেলাতে মিনিট সমন্বয়ের ঘরগুলো ব্যবহার করুন।","ar":"تُحسب الأوقات من موضع الشمس وقد تختلف ببضع دقائق عن مسجدك المحلي أو جدولك. استخدم خانات ضبط الدقائق لمطابقة جدولك المحلي.","ur":"اوقات سورج کی پوزیشن سے شمار کیے جاتے ہیں اور آپ کی مقامی مسجد یا ٹائم ٹیبل سے چند منٹ مختلف ہو سکتے ہیں۔ مقامی ٹائم ٹیبل سے ملانے کے لیے منٹ ایڈجسٹ کرنے والے خانے استعمال کریں۔","hi":"वक़्त सूरज की स्थिति से निकाले जाते हैं और आपकी स्थानीय मस्जिद या टाइमटेबल से कुछ मिनट अलग हो सकते हैं। स्थानीय टाइमटेबल से मिलाने के लिए मिनट एडजस्ट वाले ख़ाने इस्तेमाल करें।","id":"Waktu dihitung dari posisi matahari dan bisa berbeda beberapa menit dari masjid atau jadwal setempat. Gunakan kotak penyesuaian menit agar sesuai dengan jadwal setempat.","tr":"Vakitler güneşin konumundan hesaplanır ve yerel camiinizden ya da takviminizden birkaç dakika farklı olabilir. Yerel takvimle eşleştirmek için dakika ayarı kutularını kullanın."},"Fajr":{"bn":"ফজর","ar":"الفجر","ur":"فجر","hi":"फ़ज्र","id":"Subuh","tr":"Sabah"},"Sunrise":{"bn":"সূর্যোদয়","ar":"الشروق","ur":"طلوعِ آفتاب","hi":"सूर्योदय","id":"Terbit","tr":"Güneş"},"Dhuhr":{"bn":"যোহর","ar":"الظهر","ur":"ظہر","hi":"ज़ुहर","id":"Zuhur","tr":"Öğle"},"Asr":{"bn":"আসর","ar":"العصر","ur":"عصر","hi":"असर","id":"Asar","tr":"İkindi"},"Maghrib":{"bn":"মাগরিব","ar":"المغرب","ur":"مغرب","hi":"मग़रिब","id":"Magrib","tr":"Akşam"},"Isha":{"bn":"এশা","ar":"العشاء","ur":"عشاء","hi":"इशा","id":"Isya","tr":"Yatsı"},"Finding your location…":{"bn":"আপনার অবস্থান খোঁজা হচ্ছে…","ar":"جارٍ تحديد موقعك…","ur":"آپ کا مقام تلاش کیا جا رہا ہے…","hi":"आपकी लोकेशन खोजी जा रही है…","id":"Mencari lokasi Anda…","tr":"Konumunuz bulunuyor…"},"Location is not available in this browser. Pick your city from the list.":{"bn":"এই ব্রাউজারে লোকেশন সুবিধা নেই। তালিকা থেকে আপনার শহর বেছে নিন।","ar":"الموقع غير متاح في هذا المتصفح. اختر مدينتك من القائمة.","ur":"اس براؤزر میں لوکیشن دستیاب نہیں۔ فہرست سے اپنا شہر چنیں۔","hi":"इस ब्राउज़र में लोकेशन उपलब्ध नहीं है। सूची से अपना शहर चुनें।","id":"Lokasi tidak tersedia di peramban ini. Pilih kota Anda dari daftar.","tr":"Bu tarayıcıda konum kullanılamıyor. Listeden şehrinizi seçin."},"Couldn't get your location. Allow location access, or pick your city from the list.":{"bn":"আপনার অবস্থান পাওয়া যায়নি। লোকেশনের অনুমতি দিন, অথবা তালিকা থেকে শহর বেছে নিন।","ar":"تعذّر الحصول على موقعك. اسمح بالوصول إلى الموقع أو اختر مدينتك من القائمة.","ur":"آپ کا مقام معلوم نہ ہو سکا۔ لوکیشن کی اجازت دیں یا فہرست سے شہر چنیں۔","hi":"आपकी लोकेशन नहीं मिल सकी। लोकेशन की अनुमति दें, या सूची से शहर चुनें।","id":"Tidak bisa mendapatkan lokasi Anda. Izinkan akses lokasi, atau pilih kota dari daftar.","tr":"Konumunuz alınamadı. Konum erişimine izin verin veya listeden şehrinizi seçin."},"Latitude must be between -90 and 90, and longitude between -180 and 180.":{"bn":"অক্ষাংশ -৯০ থেকে ৯০ এবং দ্রাঘিমাংশ -১৮০ থেকে ১৮০-এর মধ্যে হতে হবে।","ar":"يجب أن يكون خط العرض بين -90 و90 وخط الطول بين -180 و180.","ur":"عرض بلد -90 سے 90 اور طول بلد -180 سے 180 کے درمیان ہونا چاہیے۔","hi":"अक्षांश -90 से 90 और देशांतर -180 से 180 के बीच होना चाहिए।","id":"Lintang harus antara -90 dan 90, dan bujur antara -180 dan 180.","tr":"Enlem -90 ile 90, boylam -180 ile 180 arasında olmalıdır."},"Unknown time zone. Use a name like Asia/Dhaka.":{"bn":"অজানা টাইম জোন। Asia/Dhaka-এর মতো নাম ব্যবহার করুন।","ar":"منطقة زمنية غير معروفة. استخدم اسمًا مثل Asia/Dhaka.","ur":"نامعلوم ٹائم زون۔ Asia/Dhaka جیسا نام استعمال کریں۔","hi":"अज्ञात टाइम ज़ोन। Asia/Dhaka जैसा नाम इस्तेमाल करें।","id":"Zona waktu tidak dikenal. Gunakan nama seperti Asia/Dhaka.","tr":"Bilinmeyen saat dilimi. Asia/Dhaka gibi bir ad kullanın."},"Language":{"bn":"ভাষা","ar":"اللغة","ur":"زبان","hi":"भाषा","id":"Bahasa","tr":"Dil"},"More languages (opens Google Translate)":{"bn":"আরও ভাষা (Google Translate-এ খুলবে)","ar":"لغات أخرى (يفتح Google Translate)","ur":"مزید زبانیں (Google Translate میں کھلے گا)","hi":"और भाषाएँ (Google Translate में खुलेगा)","id":"Bahasa lain (membuka Google Translate)","tr":"Diğer diller (Google Çeviri'de açılır)"},"Page language":{"bn":"পেজের ভাষা","ar":"لغة الصفحة","ur":"صفحے کی زبان","hi":"पेज की भाषा","id":"Bahasa halaman","tr":"Sayfa dili"},"🌐 Language":{"bn":"🌐 ভাষা","ar":"🌐 اللغة","ur":"🌐 زبان","hi":"🌐 भाषा","id":"🌐 Bahasa","tr":"🌐 Dil"},"Google Translate only works on your live website (not on localhost or a local file).":{"bn":"Google Translate শুধু আপনার লাইভ ওয়েবসাইটে কাজ করে (লোকালহোস্ট বা লোকাল ফাইলে নয়)।","ar":"يعمل Google Translate فقط على موقعك المنشور (وليس على localhost أو ملف محلي).","ur":"Google Translate صرف آپ کی لائیو ویب سائٹ پر چلتا ہے (localhost یا مقامی فائل پر نہیں)۔","hi":"Google Translate सिर्फ़ आपकी लाइव वेबसाइट पर काम करता है (localhost या लोकल फ़ाइल पर नहीं)।","id":"Google Translate hanya berfungsi di situs langsung Anda (bukan di localhost atau berkas lokal).","tr":"Google Çeviri yalnızca yayındaki web sitenizde çalışır (localhost veya yerel dosyada çalışmaz)."}};
 
+Object.assign(I18N_DICT, (function(){
+  const add = {
+    "Hadith Library":{"bn":"হাদীস লাইব্রেরি","ar":"مكتبة الحديث","ur":"حدیث لائبریری","hi":"हदीस लाइब्रेरी","id":"Perpustakaan Hadis","tr":"Hadis Kütüphanesi"},
+    "Collections":{"bn":"সংকলনসমূহ","ar":"المجموعات","ur":"مجموعے","hi":"संग्रह","id":"Koleksi","tr":"Koleksiyonlar"},
+    "Copy":{"bn":"কপি","ar":"نسخ","ur":"کاپی","hi":"कॉपी","id":"Salin","tr":"Kopyala"},
+    "Share":{"bn":"শেয়ার","ar":"مشاركة","ur":"شیئر","hi":"शेयर","id":"Bagikan","tr":"Paylaş"},
+    "Reading":{"bn":"পড়ছেন","ar":"قيد القراءة","ur":"زیرِ مطالعہ","hi":"पढ़ रहे हैं","id":"Sedang dibaca","tr":"Okunuyor"},
+    "Copied ✓":{"bn":"কপি হয়েছে ✓","ar":"تم النسخ ✓","ur":"کاپی ہو گیا ✓","hi":"कॉपी हो गया ✓","id":"Tersalin ✓","tr":"Kopyalandı ✓"},
+    "Featured Hadith":{"bn":"নির্বাচিত হাদীস","ar":"أحاديث مختارة","ur":"منتخب احادیث","hi":"चुनिंदा हदीस","id":"Hadis Pilihan","tr":"Seçilmiş Hadisler"},
+    "Hand-picked · works offline":{"bn":"বাছাইকৃত · অফলাইনেও চলে","ar":"مختارة · تعمل دون اتصال","ur":"منتخب · آف لائن بھی چلتا ہے","hi":"चुनिंदा · ऑफ़लाइन भी चलता है","id":"Pilihan · bisa offline","tr":"Seçme · çevrimdışı çalışır"},
+    "Read the major hadith collections book by book in Arabic with English and বাংলা, search them, or jump to any hadith number. Each one loads a small part at a time, so it stays fast on older phones.":{
+      "bn":"প্রধান হাদীস সংকলনগুলো কিতাব ধরে ধরে আরবি, ইংরেজি ও বাংলায় পড়ুন, খুঁজুন, অথবা যেকোনো হাদীস নম্বরে যান। প্রতিটি একবারে অল্প অংশ লোড করে, তাই পুরনো ফোনেও দ্রুত চলে।",
+      "ar":"اقرأ أمهات كتب الحديث كتابًا كتابًا بالعربية مع الترجمة الإنجليزية والبنغالية، وابحث فيها أو انتقل إلى أي رقم حديث. يُحمَّل جزء صغير من كل مجموعة في كل مرة، فيبقى سريعًا على الهواتف القديمة.",
+      "ur":"اہم حدیثی مجموعوں کو کتاب بہ کتاب عربی کے ساتھ انگریزی اور بنگالی میں پڑھیں، ان میں تلاش کریں یا کسی بھی حدیث نمبر پر جائیں۔ ہر مجموعہ ایک وقت میں چھوٹا سا حصہ لوڈ کرتا ہے، اس لیے پرانے فونز پر بھی تیز رہتا ہے۔",
+      "hi":"प्रमुख हदीस संग्रहों को किताब-दर-किताब अरबी के साथ अंग्रेज़ी और बांग्ला में पढ़ें, उनमें खोजें, या किसी भी हदीस नंबर पर जाएँ। हर संग्रह एक बार में छोटा हिस्सा लोड करता है, इसलिए पुराने फ़ोन पर भी तेज़ चलता है।",
+      "id":"Baca koleksi hadis utama kitab demi kitab dalam bahasa Arab beserta terjemahan Inggris dan Bengali, cari, atau langsung ke nomor hadis mana pun. Setiap koleksi dimuat sedikit demi sedikit sehingga tetap cepat di ponsel lama.",
+      "tr":"Başlıca hadis koleksiyonlarını kitap kitap Arapça metin ile İngilizce ve Bengalce olarak okuyun, içlerinde arama yapın veya herhangi bir hadis numarasına gidin. Her koleksiyon her seferinde küçük bir bölüm yükler, bu yüzden eski telefonlarda da hızlı kalır."}
+  };
+  Object.keys(add).forEach(function(k){ if(I18N_DICT[k]) delete add[k]; });   // never override an existing translation
+  return add;
+})());
+
   let i18nLang = "en", i18nMap = {}, i18nPats = [], i18nObs = null;
   let i18nNodes = [], i18nEls = [];
   const i18nRec = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
@@ -4401,7 +4613,7 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
     if(view !== "home") parkVideo();
     if(view === "quiz" && !quizStarted){ startQuiz(); }
     if(view === "admin"){ renderAdminView(); }
-    if(view === "hadith"){ ensureBukhari(); }
+    if(view === "hadith"){ ensureLibrary(); }
     if(view === "prayer"){ prayerEnter(); } else { prayerLeave(); }
   }
 
@@ -5840,106 +6052,433 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
   }
 
   // ============================================================
-  //  SAHIH AL-BUKHARI - full collection, loaded one small part at a time
-  //  Data folder: hadith/bukhari/   (built by build_bukhari.py)
-  //    index.json          books + the chunk files that hold them
-  //    b<book>-<part>.json at most 150 hadith: [number, arabic, english, bangla]
-  //  Only the part being read is downloaded, the last few are kept in
-  //  memory, and only 10 hadith are in the page at once - so old / low-RAM
-  //  phones never hold the whole collection.
+  //  HADITH LIBRARY - any number of collections, one method
+  //
+  //  hadith/collections.json        which collections to show (optional - see below)
+  //  hadith/<folder>/index.json     the books (chapters) of one collection
+  //  hadith/<folder>/b<book>-<part>.json   at most 150 hadith each:
+  //                                        [number, arabic, english, bangla]
+  //
+  //  Build a folder with:  java tools/HadithBuilder.java <id>
+  //  (the tool also keeps collections.json up to date).
+  //
+  //  Only the part being read is downloaded, the last few parts stay in memory,
+  //  and only 10 hadith are on the page at once - so old / low-RAM phones never
+  //  hold a whole collection. Without collections.json the app simply looks for
+  //  the well-known folders (bukhari, muslim, ...), so an existing
+  //  hadith/bukhari/ keeps working with no changes at all.
   // ============================================================
-  const BK_BASE = "hadith/bukhari/";
+  const HL_ROOT = "hadith/";
   const BK_PAGE = 10;
   const BK_CACHE_MAX = 5;
   const BK_MAX_RESULTS = 60;
-  const LS_BK_POS = "noor_bukhari_pos_v1";
+  const LS_BK_POS = "noor_bukhari_pos_v1";          // older single-book save, still read for Bukhari
+  const LS_HL_POS = "noor_hadith_pos_v2";           // {id:{b,p}} reading place per collection
+  const LS_HL_LAST = "noor_hadith_last_v1";         // collection that was open last
+  const LS_HL_FOUND = "noor_hadith_found_v1";       // {ts,ids} result of probing when there is no collections.json
 
-  let bkState = "idle";            // idle | loading | ready | failed
-  let bkIndex = null, bkBooks = {};
-  let bkBook = 1, bkPage = 0;
+  const HL_ORDER = ["bukhari","muslim","abudawud","tirmidhi","nasai","ibnmajah","malik","nawawi","qudsi","dehlawi"];
+  const HL_DEFAULTS = {
+    bukhari:  {name:"Sahih al-Bukhari",  ar:"صحيح البخاري",  author:"Imam Muhammad al-Bukhari",    era:"d. 256 AH (870 CE)",  accent:"#c9a227", verifyUrl:"https://sunnah.com/bukhari:{n}"},
+    muslim:   {name:"Sahih Muslim",      ar:"صحيح مسلم",     author:"Imam Muslim ibn al-Hajjaj",   era:"d. 261 AH (875 CE)",  accent:"#1fae7a", verifyUrl:"https://sunnah.com/muslim:{n}"},
+    abudawud: {name:"Sunan Abi Dawud",   ar:"سنن أبي داود",  author:"Imam Abu Dawud as-Sijistani", era:"d. 275 AH (889 CE)",  accent:"#4a90d9", verifyUrl:"https://sunnah.com/abudawud:{n}"},
+    tirmidhi: {name:"Jami' at-Tirmidhi", ar:"جامع الترمذي",  author:"Imam Abu Isa at-Tirmidhi",    era:"d. 279 AH (892 CE)",  accent:"#9b7bd6", verifyUrl:"https://sunnah.com/tirmidhi:{n}"},
+    nasai:    {name:"Sunan an-Nasa'i",   ar:"سنن النسائي",   author:"Imam Ahmad an-Nasa'i",        era:"d. 303 AH (915 CE)",  accent:"#e0825a", verifyUrl:"https://sunnah.com/nasai:{n}"},
+    ibnmajah: {name:"Sunan Ibn Majah",   ar:"سنن ابن ماجه",  author:"Imam Ibn Majah",              era:"d. 273 AH (887 CE)",  accent:"#36b5c9", verifyUrl:"https://sunnah.com/ibnmajah:{n}"},
+    malik:    {name:"Muwatta Malik",     ar:"موطأ مالك",     author:"Imam Malik ibn Anas",         era:"d. 179 AH (795 CE)",  accent:"#d6709a", verifyUrl:"https://sunnah.com/malik:{n}"},
+    nawawi:   {name:"Forty Hadith of an-Nawawi", ar:"الأربعون النووية", author:"Imam an-Nawawi",   era:"d. 676 AH (1277 CE)", accent:"#9bc84a", verifyUrl:""},
+    qudsi:    {name:"Forty Hadith Qudsi",ar:"الأربعون القدسية", author:"",                         era:"",                    accent:"#e6c765", verifyUrl:""},
+    dehlawi:  {name:"Forty Hadith of Shah Waliullah Dehlawi", ar:"أربعون الدهلوي", author:"Shah Waliullah Dehlawi", era:"", accent:"#7fb3a3", verifyUrl:""}
+  };
+
+  let hlState = "idle";              // idle | loading | ready | none
+  let hlColls = [];                  // collections found (objects, see hlMake)
+  let hlCur = null;                  // open collection, or null while "Featured" is open
+  let hlFeaturedOpen = false;
+  let hlPosAll = null;               // reading places, loaded once
   let bkHit = null, bkHitFixed = false, bkScroll = false;
-  let bkSearch = null;             // null = browsing, else {q, all, results[], page, running, scanned, total, error, shown}
-  let bkToken = 0;                 // bumps whenever the view changes, so late downloads are ignored
+  let bkPage = 0, bkBook = 1;
+  let bkSearch = null;               // null = browsing, else {q, all, results[], page, running, scanned, total, error, shown}
+  let bkToken = 0;                   // bumps whenever the view changes, so late downloads are ignored
   let bkCache = {}, bkOrder = [];
   let bkTimer = null;
+  const bkInflight = {};
 
   function bkEl(id){ return document.getElementById(id); }
   function bkSetCount(t){ const c = bkEl("bkCount"); if(c) c.textContent = t || ""; }
-  function bkIsLite(){
-    return document.documentElement.classList.contains("lite")
-      || !!(navigator.connection && navigator.connection.saveData);
-  }
-
-  const bkInflight = {};
+  function bkIsLite(){ return isLite() || saveDataOn(); }
   function bkCacheMax(){ return isLite() ? 2 : BK_CACHE_MAX; }
+  function fmtN(n){ try{ return Number(n).toLocaleString("en-US"); }catch(e){ return String(n); } }
+
   function bkErrMsg(err){
     if(err && err.name === "AbortError") return "This is taking too long — the connection looks slow.";
     if(typeof navigator !== "undefined" && navigator.onLine === false) return "You appear to be offline.";
     return "Couldn’t load this part. Please check your connection.";
   }
-  function bkFetchChunk(file){
-    if(bkCache[file]){
-      const i = bkOrder.indexOf(file);
-      if(i > -1) bkOrder.splice(i, 1);
-      bkOrder.push(file);
-      return Promise.resolve(bkCache[file]);
+
+  // ---------- collections ----------
+  function hlRgb(hex){
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
+    return m ? parseInt(m[1],16) + "," + parseInt(m[2],16) + "," + parseInt(m[3],16) : "201,162,39";
+  }
+  function hlMake(e){
+    if(!e || !e.id) return null;
+    const id = String(e.id), d = HL_DEFAULTS[id] || {};
+    let folder = String(e.folder || id);
+    if(!/^[A-Za-z0-9_-]+$/.test(folder)) folder = /^[A-Za-z0-9_-]+$/.test(id) ? id : "";
+    if(!folder) return null;
+    const accent = /^#[0-9a-f]{6}$/i.test(e.accent || "") ? e.accent : (d.accent || "#c9a227");
+    return {
+      id:id, folder:folder,
+      name:e.name || d.name || id, ar:e.ar || d.ar || "", author:e.author || d.author || "", era:e.era || d.era || "",
+      accent:accent, rgb:hlRgb(accent), verifyUrl:e.verifyUrl || d.verifyUrl || "",
+      count:+e.count || 0, bookCount:+e.books || 0,
+      status:"idle", index:null, books:{}, _p:null
+    };
+  }
+  function hlById(id){ for(let i = 0; i < hlColls.length; i++){ if(hlColls[i].id === id) return hlColls[i]; } return null; }
+
+  function hlIsTransient(err){
+    const msg = (err && err.message) || "";
+    if(err && err.name === "SyntaxError") return false;      // host answered with an HTML page instead of JSON
+    return location.protocol !== "file:" && !/^HTTP /.test(msg) && msg !== "empty index";
+  }
+
+  function hlLoadIndex(c){
+    if(c.status === "ready") return Promise.resolve(c);
+    if(c._p) return c._p;
+    c.status = "loading";
+    c._p = fetchJSON(HL_ROOT + c.folder + "/index.json", 12000).then(function(idx){
+      if(!idx || !idx.books || !idx.books.length) throw new Error("empty index");
+      idx.books.sort(function(a, b){ return a.n - b.n; });
+      c.index = idx; c.books = {};
+      let total = 0;
+      idx.books.forEach(function(b){ c.books[b.n] = b; total += (+b.c || 0); });
+      const m = idx.collection || {};                      // the folder may describe itself; fill gaps only
+      if(!hlHas(c, "name") && m.name) c.name = m.name;
+      if(!c.ar && m.ar) c.ar = m.ar;
+      if(!c.author && m.author) c.author = m.author;
+      if(!c.era && m.era) c.era = m.era;
+      c.count = total; c.bookCount = idx.books.length;
+      c.status = "ready"; c._p = null;
+      return c;
+    }).catch(function(err){
+      c.status = hlIsTransient(err) ? "error" : "missing";
+      c._p = null;
+      throw err;
+    });
+    return c._p;
+  }
+  function hlHas(c, k){ return !!(c[k] && c[k] !== c.id); }
+
+  function hlLoadManifest(){
+    return fetchJSON(HL_ROOT + "collections.json", 8000).then(function(m){
+      const arr = Array.isArray(m) ? m : (m && m.collections);
+      if(!Array.isArray(arr) || !arr.length) throw new Error("HTTP empty manifest");
+      return {list:arr, probe:false};
+    }).catch(function(err){
+      if(hlIsTransient(err)) throw err;                    // dropped connection: let the person retry
+      // no collections.json: look for the well-known folders (the answer is remembered for 6 hours)
+      const found = loadJSON(LS_HL_FOUND, null);
+      if(found && found.ids && Date.now() - found.ts < 6 * 3600 * 1000){
+        return {list:found.ids.map(function(id){ return {id:id}; }), probe:false, remembered:true};
+      }
+      return {list:HL_ORDER.map(function(id){ return {id:id}; }), probe:true};
+    });
+  }
+
+  // Called the first time the Hadith page is opened (nothing is downloaded before that).
+  function ensureLibrary(){
+    if(hlState === "loading" || hlState === "ready" || hlState === "none") return;
+    hlState = "loading";
+    hlRenderShelf();
+    const list = bkEl("bkList");
+    if(list) list.innerHTML = hlSkeleton();
+    hlLoadManifest().then(function(r){
+      const seen = {};
+      hlColls = r.list.map(hlMake).filter(function(c){ if(!c || seen[c.id]) return false; seen[c.id] = 1; return true; });
+      const last = loadJSON(LS_HL_LAST, null);
+      // Lite / Save-Data: only open the collection that is needed; the others load when tapped
+      let eager = hlColls;
+      if(bkIsLite() && !r.probe){
+        const pref = (last && hlById(last)) || hlColls[0];
+        eager = pref ? [pref] : [];
+      }
+      hlRenderShelf();
+      let pending = eager.length, transientFails = 0;
+      function settled(){
+        if(--pending > 0) return;
+        hlColls = hlColls.filter(function(c){ return c.status !== "missing"; });
+        if(r.probe){ saveJSON(LS_HL_FOUND, {ts:Date.now(), ids:hlColls.map(function(c){ return c.id; })}); }
+        if(!hlColls.length){
+          if(transientFails){ hlState = "idle"; hlShowRetry(); hlRenderShelf(); return; }
+          hlState = "none"; hlRenderShelf(); hlSelect("featured"); return;
+        }
+        hlState = "ready";
+        hlRenderShelf();
+        const pick = (last && hlById(last)) || hlColls.filter(function(c){ return c.status === "ready"; })[0] || hlColls[0];
+        hlSelect(last === "featured" ? "featured" : pick.id, {initial:true});
+      }
+      if(!pending){ pending = 1; settled(); return; }
+      eager.forEach(function(c){
+        hlLoadIndex(c).then(function(){ hlRenderShelf(); settled(); }, function(){ if(c.status === "error") transientFails++; hlRenderShelf(); settled(); });
+      });
+    }).catch(function(err){
+      hlState = "idle";
+      hlRenderShelf();
+      hlShowRetry(err);
+    });
+  }
+  function hlShowRetry(err){
+    const list = bkEl("bkList");
+    if(list) list.innerHTML = '<div class="dua-empty">' + bkErrMsg(err) + ' <button class="bk-btn" type="button" data-hlretry="1">Retry</button></div>';
+    hlShowReader(true, true);
+  }
+
+  // ---------- shelf ----------
+  function hlSkeleton(){
+    return '<div class="hl-skel"><i></i><i></i><i></i></div>';
+  }
+  function hlProgress(c){
+    const pos = hlGetPos(c.id);
+    if(!pos || c.status !== "ready" || !c.count) return 0;
+    let before = 0;
+    for(let i = 0; i < c.index.books.length; i++){ const b = c.index.books[i]; if(b.n < pos.b) before += (+b.c || 0); }
+    return Math.max(0, Math.min(100, Math.round((before + pos.p * BK_PAGE) / c.count * 100)));
+  }
+  function hlCardHtml(c, selected){
+    const prog = hlProgress(c);
+    const stats = c.count ? '<b>' + fmtN(c.count) + '</b> hadith' + (c.bookCount ? ' · <b>' + c.bookCount + '</b> books' : '') : (c.status === "loading" ? '…' : '');
+    return '<button type="button" role="tab" class="hl-book' + (selected ? ' active' : '') + '" data-hl="' + escapeHtml(c.id) + '"'
+      + ' aria-selected="' + (selected ? 'true' : 'false') + '" style="--accent:' + c.accent + ';--accent-rgb:' + c.rgb + '">'
+      +   '<span class="hl-ar" lang="ar">' + escapeHtml(c.ar || c.name) + '</span>'
+      +   '<span class="hl-en">' + escapeHtml(c.name) + '</span>'
+      +   (c.author ? '<span class="hl-author">' + escapeHtml(c.author) + (c.era ? ' · ' + escapeHtml(c.era) : '') + '</span>' : '')
+      +   '<span class="hl-stats">' + stats + '</span>'
+      +   '<span class="hl-prog" aria-hidden="true"><i style="width:' + prog + '%"></i></span>'
+      +   (selected ? '<span class="hl-now"><i></i><span>Reading</span></span>' : '')
+      + '</button>';
+  }
+  function hlFeaturedCardHtml(selected){
+    return '<button type="button" role="tab" class="hl-book hl-featured' + (selected ? ' active' : '') + '" data-hl="featured"'
+      + ' aria-selected="' + (selected ? 'true' : 'false') + '" style="--accent:#5fd9a4;--accent-rgb:95,217,164">'
+      +   '<span class="hl-ar" lang="ar">أحاديث مختارة</span>'
+      +   '<span class="hl-en">Featured Hadith</span>'
+      +   '<span class="hl-author">Hand-picked · works offline</span>'
+      +   '<span class="hl-stats"><b>' + HADITHS.length + '</b> hadith</span>'
+      +   '<span class="hl-prog" aria-hidden="true"><i style="width:0"></i></span>'
+      +   (selected ? '<span class="hl-now"><i></i><span>Reading</span></span>' : '')
+      + '</button>';
+  }
+  function hlRenderShelf(){
+    const shelf = bkEl("hlShelf");
+    if(!shelf) return;
+    if(hlState === "loading" && !hlColls.length){
+      shelf.innerHTML = '<div class="hl-book skeleton" aria-hidden="true"></div><div class="hl-book skeleton" aria-hidden="true"></div><div class="hl-book skeleton" aria-hidden="true"></div>';
+      return;
     }
-    if(bkInflight[file]) return bkInflight[file];        // prefetch + render of the same chunk share one request
-    const p = fetchJSON(BK_BASE + file, 15000).then(function(arr){
-      delete bkInflight[file];
-      bkCache[file] = arr;
-      bkOrder.push(file);
+    const curId = hlCur ? hlCur.id : (hlFeaturedOpen ? "featured" : "");
+    shelf.innerHTML = hlColls.map(function(c){ return hlCardHtml(c, c.id === curId); }).join("") + hlFeaturedCardHtml(curId === "featured");
+  }
+  function hlRevealCard(id){
+    const shelf = bkEl("hlShelf");
+    const card = shelf && shelf.querySelector('[data-hl="' + id + '"]');
+    if(!card || shelf.scrollWidth <= shelf.clientWidth + 4) return;
+    const left = card.offsetLeft - (shelf.clientWidth - card.offsetWidth) / 2;
+    if(shelf.scrollTo) shelf.scrollTo({left:Math.max(0, left), behavior: smoothOK() ? "smooth" : "auto"});
+    else shelf.scrollLeft = Math.max(0, left);
+  }
+
+  // ---------- reader shell ----------
+  function hlShowReader(show, empty){
+    const p = bkEl("hdPanelLibrary"), f = bkEl("hdPanelFeatured");
+    if(p){ p.hidden = !show; p.classList.toggle("is-empty", !!empty); }
+    if(f) f.hidden = show;
+  }
+  function hlFillHeader(c){
+    const p = bkEl("hdPanelLibrary");
+    if(p){ p.style.setProperty("--accent", c.accent); p.style.setProperty("--accent-rgb", c.rgb); }
+    setText(bkEl("hlRdAr"), c.ar || "");
+    setText(bkEl("hlRdName"), c.name);
+    setText(bkEl("hlRdMeta"), [c.author, c.era].filter(Boolean).join(" · "));
+    const chips = bkEl("hlRdChips");
+    if(chips){
+      chips.innerHTML = (c.count ? '<span class="hl-chip"><b>' + fmtN(c.count) + '</b> hadith</span>' : '')
+                      + (c.bookCount ? '<span class="hl-chip"><b>' + c.bookCount + '</b> books</span>' : '');
+    }
+    const s = bkEl("bkSearch");
+    if(s) s.setAttribute("aria-label", "Search " + c.name);
+  }
+
+  function hlGetPos(id){
+    if(!hlPosAll) hlPosAll = loadJSON(LS_HL_POS, null) || {};
+    const all = hlPosAll;
+    if(all[id]) return all[id];
+    if(id === "bukhari"){ const old = loadJSON(LS_BK_POS, null); if(old && old.b) return old; }
+    return null;
+  }
+  function bkSavePos(){
+    if(!hlCur) return;
+    if(!hlPosAll) hlPosAll = loadJSON(LS_HL_POS, null) || {};
+    hlPosAll[hlCur.id] = {b:bkBook, p:bkPage};
+    saveJSON(LS_HL_POS, hlPosAll);
+  }
+
+  function hlSelect(id, opts){
+    opts = opts || {};
+    ++bkToken;
+    bkSearch = null; bkHit = null; bkScroll = false;
+    bkSetSearchBtn(false);
+    const si = bkEl("bkSearch"); if(si) si.value = "";
+    if(id === "featured"){
+      hlCur = null; hlFeaturedOpen = true;
+      saveJSON(LS_HL_LAST, "featured");
+      hlShowReader(false);
+      hlRenderShelf(); hlRevealCard("featured");
+      return;
+    }
+    const c = hlById(id);
+    if(!c) return;
+    hlCur = c; hlFeaturedOpen = false;
+    saveJSON(LS_HL_LAST, id);
+    hlShowReader(true);
+    hlFillHeader(c);
+    hlRenderShelf();
+    if(!opts.initial) hlRevealCard(id);
+    if(c.status === "ready"){ hlOpenReady(c); return; }
+    const list = bkEl("bkList");
+    if(list) list.innerHTML = hlSkeleton();
+    bkSetCount("");
+    hlLoadIndex(c).then(function(){
+      hlRenderShelf();
+      if(hlCur === c){ hlFillHeader(c); hlOpenReady(c); }
+    }).catch(function(err){
+      hlRenderShelf();
+      if(hlCur !== c) return;
+      const l = bkEl("bkList");
+      if(!l) return;
+      if(c.status === "missing"){
+        l.innerHTML = '<div class="dua-empty">' + escapeHtml(c.name) + ' isn’t on this site yet.</div>';
+      }else{
+        l.innerHTML = '<div class="dua-empty">' + bkErrMsg(err) + ' <button class="bk-btn" type="button" data-hlretry="1">Retry</button></div>';
+      }
+    });
+  }
+
+  function hlOpenReady(c){
+    const sel = bkEl("bkBook");
+    if(sel){
+      sel.innerHTML = c.index.books.map(function(b){
+        return '<option value="' + b.n + '">' + b.n + '. ' + escapeHtml(b.en) + ' (' + b.c + ')</option>';
+      }).join("");
+    }
+    const pos = hlGetPos(c.id);
+    if(pos && c.books[pos.b]){
+      bkBook = pos.b; bkPage = Math.max(0, parseInt(pos.p, 10) || 0);
+    }else{
+      bkBook = c.index.books[0].n; bkPage = 0;
+    }
+    if(sel) sel.value = String(bkBook);
+    bkRenderBrowse();
+  }
+
+  // ---------- chunks ----------
+  function bkFetchChunk(c, file){
+    const key = c.folder + "/" + file;
+    if(bkCache[key]){
+      const i = bkOrder.indexOf(key);
+      if(i > -1) bkOrder.splice(i, 1);
+      bkOrder.push(key);
+      return Promise.resolve(bkCache[key]);
+    }
+    if(bkInflight[key]) return bkInflight[key];            // prefetch + render of the same part share one request
+    const p = fetchJSON(HL_ROOT + key, 15000).then(function(arr){
+      delete bkInflight[key];
+      bkCache[key] = arr;
+      bkOrder.push(key);
       while(bkOrder.length > bkCacheMax()){ delete bkCache[bkOrder.shift()]; }
       return arr;
-    }, function(err){ delete bkInflight[file]; throw err; });
-    bkInflight[file] = p;
+    }, function(err){ delete bkInflight[key]; throw err; });
+    bkInflight[key] = p;
     return p;
   }
 
   // ---------- card ----------
   function bkCardHtml(h, book, showBook){
+    const c = hlCur;
     const num = h[0], ar = h[1] || "", en = h[2] || "", bn = h[3] || "";
     let tr = "";
+    const T = function(lang, cls, text){
+      return '<div class="translation ' + cls + '"><span class="hd-lang">' + lang + '</span><span class="hd-t">' + escapeHtml(text) + '</span></div>';
+    };
     if(hadithLang === "en"){
-      tr = en ? '<div class="translation">' + escapeHtml(en) + '</div>' : "";
+      tr = en ? T("EN", "", en) : "";
     }else if(hadithLang === "bn"){
-      if(bn) tr = '<div class="translation bn-text">' + escapeHtml(bn) + '</div>';
-      else if(en) tr = '<div class="translation">' + escapeHtml(en) + '</div>'
-        + '<div class="hd-narrator muted bn-text">এই হাদীসের বাংলা অনুবাদ পাওয়া যায়নি — English দেখানো হচ্ছে।</div>';
+      if(bn) tr = T("বাং", "bn-text", bn);
+      else if(en) tr = T("EN", "", en) + '<div class="hd-narrator muted bn-text">এই হাদীসের বাংলা অনুবাদ পাওয়া যায়নি — English দেখানো হচ্ছে।</div>';
     }else{
-      tr = (en ? '<div class="translation">' + escapeHtml(en) + '</div>' : "")
-         + (bn ? '<div class="translation bn-text">' + escapeHtml(bn) + '</div>' : "");
+      tr = (en ? T("EN", "", en) : "") + (bn ? T("বাং", "bn-text", bn) : "");
     }
     const bookName = book ? book.en : "";
+    const cname = c ? c.name : "";
+    const gradeHtml = bkGradesHtml(h[4]);
+    const verify = (c && c.verifyUrl && Number.isInteger(num) && safeUrl(c.verifyUrl.replace("{n}", num)))
+      ? '<a class="hd-act" href="' + escapeHtml(safeUrl(c.verifyUrl.replace("{n}", num))) + '" target="_blank" rel="noopener noreferrer"><span>sunnah.com</span><span class="ic" aria-hidden="true">↗</span></a>' : '';
     return ''
       + '<article class="hadith-card bk-card' + (bkHit === num ? ' hd-hit' : '') + '" data-n="' + num + '">'
       +   '<div class="hd-head"><span class="hd-num">' + num + '</span>'
-      +     (showBook ? '<span class="hd-title">Book ' + book.n + ' · ' + escapeHtml(bookName) + '</span>' : '<span class="hd-title">Sahih al-Bukhari</span>')
+      +     '<span class="hd-title">' + (book ? 'Book ' + book.n + ' · ' + escapeHtml(bookName) : escapeHtml(cname)) + '</span>'
       +   '</div>'
       +   (ar ? '<div class="arabic-text" lang="ar">' + escapeHtml(ar) + '</div>' : '')
       +   tr
-      +   '<div class="reference">Sahih al-Bukhari ' + num + (book ? ' · Book ' + book.n + ': ' + escapeHtml(bookName) : '') + '</div>'
+      +   gradeHtml
+      +   '<div class="hd-foot"><div class="reference">' + escapeHtml(cname) + ' ' + num + (book ? ' · Book ' + book.n + ': ' + escapeHtml(bookName) : '') + '</div>'
+      +     '<div class="hd-actions">'
+      +       '<button type="button" class="hd-act" data-act="copy"><span class="ic" aria-hidden="true">⧉</span><span>Copy</span></button>'
+      +       ((navigator.share) ? '<button type="button" class="hd-act" data-act="share"><span class="ic" aria-hidden="true">↗</span><span>Share</span></button>' : '')
+      +       verify
+      +     '</div></div>'
       + '</article>';
+  }
+
+  function bkCardPlainText(card){
+    const ar = card.querySelector(".arabic-text");
+    const trs = card.querySelectorAll(".translation .hd-t");
+    const ref = card.querySelector(".reference");
+    const parts = [];
+    if(ar) parts.push(ar.textContent.trim());
+    for(let i = 0; i < trs.length; i++) parts.push(trs[i].textContent.trim());
+    if(ref) parts.push("— " + ref.textContent.trim());
+    return parts.join("\n\n");
   }
 
   // ---------- pager ----------
   function bkUpdatePager(page, pages, canPrev, canNext){
-    const info = bkEl("bkPageInfo"), prev = bkEl("bkPrev"), next = bkEl("bkNext");
-    if(info) info.textContent = "Page " + (page + 1) + " / " + pages;
-    if(prev) prev.disabled = !canPrev;
-    if(next) next.disabled = !canNext;
+    document.querySelectorAll("[data-bkpager]").forEach(function(box){
+      const info = box.querySelector("[data-bkinfo]"), prev = box.querySelector("[data-bkprev]"), next = box.querySelector("[data-bknext]");
+      if(info) info.textContent = "Page " + (page + 1) + " / " + pages;
+      if(prev) prev.disabled = !canPrev;
+      if(next) next.disabled = !canNext;
+    });
   }
-
   function bkBookPos(n){
-    for(let i = 0; i < bkIndex.books.length; i++){ if(bkIndex.books[i].n === n) return i; }
+    const bs = hlCur.index.books;
+    for(let i = 0; i < bs.length; i++){ if(bs[i].n === n) return i; }
     return 0;
+  }
+  function bkScrollToList(){
+    const list = bkEl("bkList");
+    if(!list) return;
+    const y = list.getBoundingClientRect().top + (window.pageYOffset || 0) - 84;
+    if(smoothOK()) window.scrollTo({top:Math.max(0, y), behavior:"smooth"}); else jumpScroll(Math.max(0, y));
   }
 
   // ---------- browse a book ----------
   function bkRenderBrowse(){
-    const list = bkEl("bkList");
-    const b = bkBooks[bkBook];
-    if(!list || !b) return;
+    const c = hlCur, list = bkEl("bkList");
+    if(!c || c.status !== "ready" || !list) return;
+    const b = c.books[bkBook];
+    if(!b) return;
     const pages = Math.max(1, Math.ceil(b.c / BK_PAGE));
     if(bkPage > pages - 1) bkPage = pages - 1;
     if(bkPage < 0) bkPage = 0;
@@ -5947,10 +6486,12 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
     const ci = Math.floor(start / b.s);
     const token = ++bkToken;
     const bi = bkBookPos(bkBook);
-    bkUpdatePager(bkPage, pages, bi > 0 || bkPage > 0, bi < bkIndex.books.length - 1 || bkPage < pages - 1);
-    if(!bkCache[b.f[ci]]) list.innerHTML = '<div class="dua-empty">Loading…</div>';
+    bkUpdatePager(bkPage, pages, bi > 0 || bkPage > 0, bi < c.index.books.length - 1 || bkPage < pages - 1);
+    const file = b.f[ci];
+    if(!file){ list.innerHTML = '<div class="dua-empty">This part is missing from the collection folder.</div>'; return; }
+    if(!bkCache[c.folder + "/" + file]) list.innerHTML = hlSkeleton();
 
-    bkFetchChunk(b.f[ci]).then(function(arr){
+    bkFetchChunk(c, file).then(function(arr){
       if(token !== bkToken) return;
       const off = start - ci * b.s;
       const slice = arr.slice(off, off + BK_PAGE);
@@ -5966,43 +6507,50 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
         bkSetCount("Book " + b.n + ": " + b.en + " · hadith " + slice[0][0] + "–" + slice[slice.length - 1][0] + " (" + b.c + " in this book)");
       }
       bkSavePos();
+      hlRefreshProgress();
       if(bkScroll){
         bkScroll = false;
         const hit = list.querySelector(".hd-hit");
         const y = (hit || list).getBoundingClientRect().top + (window.pageYOffset || 0) - 84;
-        window.scrollTo(0, Math.max(0, y));
+        jumpScroll(Math.max(0, y));
       }
       // warm the next part while the person reads (skipped on lite / Save-Data)
       const nextStart = (bkPage + 1) * BK_PAGE;
       if(!bkIsLite() && nextStart < b.c){
         const nci = Math.floor(nextStart / b.s);
-        if(nci !== ci) bkFetchChunk(b.f[nci]).catch(function(){});
+        if(nci !== ci && b.f[nci]) bkFetchChunk(c, b.f[nci]).catch(function(){});
       }
     }).catch(function(err){
       if(token !== bkToken) return;
       list.innerHTML = '<div class="dua-empty">' + bkErrMsg(err) + ' <button class="bk-btn" type="button" data-bkretry="1">Retry</button></div>';
     });
   }
+  // only the progress bar changes - no need to rebuild the whole shelf
+  function hlRefreshProgress(){
+    if(!hlCur) return;
+    const card = document.querySelector('#hlShelf [data-hl="' + hlCur.id + '"] .hl-prog i');
+    if(card) card.style.width = hlProgress(hlCur) + "%";
+  }
 
   // ---------- search results ----------
   function bkRenderResults(){
-    const list = bkEl("bkList");
-    const s = bkSearch;
-    if(!list || !s) return;
+    const c = hlCur, list = bkEl("bkList"), s = bkSearch;
+    if(!c || !list || !s) return;
     const pages = Math.max(1, Math.ceil(s.results.length / BK_PAGE));
     if(s.page > pages - 1) s.page = pages - 1;
     const slice = s.results.slice(s.page * BK_PAGE, s.page * BK_PAGE + BK_PAGE);
     if(slice.length){
-      list.innerHTML = slice.map(function(r){ return bkCardHtml(r.h, bkBooks[r.b], true); }).join("");
+      list.innerHTML = slice.map(function(r){ return bkCardHtml(r.h, c.books[r.b], true); }).join("");
     }else if(s.running){
-      list.innerHTML = '<div class="dua-empty">Searching…</div>';
+      list.innerHTML = hlSkeleton();
     }else{
       list.innerHTML = '<div class="dua-empty">' + (s.error ? 'Search stopped because a part could not be loaded.' : 'No hadith match your search.') + '</div>';
     }
     let msg = s.results.length + (s.results.length === 1 ? " match" : " matches");
     if(s.results.length >= BK_MAX_RESULTS) msg += " (first " + BK_MAX_RESULTS + " shown — refine your search)";
     if(s.running) msg += " · searching book " + Math.min(s.scanned + 1, s.total) + " of " + s.total + "…";
-    else if(!s.all) msg += " in Book " + bkBook + ": " + bkBooks[bkBook].en;
+    else if(!s.all && c.books[bkBook]) msg += " in Book " + bkBook + ": " + c.books[bkBook].en;
+    else if(s.all) msg += " in " + c.name;
     bkSetCount(msg);
     bkUpdatePager(s.page, pages, s.page > 0, s.page < pages - 1);
   }
@@ -6040,14 +6588,16 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
 
   function bkStartSearch(){
     clearTimeout(bkTimer);
+    const c = hlCur;
+    if(!c || c.status !== "ready") return;
     const q = (bkEl("bkSearch").value || "").trim();
     const all = bkEl("bkAll").checked;
     const token = ++bkToken;
     if(!q){ bkSearch = null; bkSetSearchBtn(false); bkRenderBrowse(); return; }
     if(/^\d+$/.test(q)){ bkJump(parseInt(q, 10)); return; }
     const test = bkMatcher(q);
-    const books = all ? bkIndex.books : [bkBooks[bkBook]];
-    const s = bkSearch = {q: q, all: all, results: [], page: 0, running: true, scanned: 0, total: books.length, error: false, shown: false};
+    const books = all ? c.index.books : [c.books[bkBook]];
+    const s = bkSearch = {q:q, all:all, results:[], page:0, running:true, scanned:0, total:books.length, error:false, shown:false};
     let bi = 0, ci = 0;
     bkSetSearchBtn(true);
     bkRenderResults();
@@ -6062,10 +6612,10 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
       if(token !== bkToken) return;
       if(bi >= books.length || s.results.length >= BK_MAX_RESULTS){ finish(); return; }
       const b = books[bi];
-      bkFetchChunk(b.f[ci]).then(function(arr){
+      bkFetchChunk(c, b.f[ci]).then(function(arr){
         if(token !== bkToken) return;
         for(let i = 0; i < arr.length && s.results.length < BK_MAX_RESULTS; i++){
-          if(test(arr[i])) s.results.push({h: arr[i], b: b.n});
+          if(test(arr[i])) s.results.push({h:arr[i], b:b.n});
         }
         ci++;
         if(ci >= b.f.length){ ci = 0; bi++; s.scanned = bi; }
@@ -6082,49 +6632,81 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
   }
 
   // ---------- jump to a hadith number ----------
-  function bkJump(n){
-    if(!bkIndex || !n) return;
-    let target = null;
-    bkIndex.books.forEach(function(b){ if(n >= b.first && n <= b.last) target = b; });
-    if(!target){
-      const last = bkIndex.books[bkIndex.books.length - 1].last;
-      bkSetCount("No hadith numbered " + n + ". Valid numbers: " + bkIndex.books[0].first + "–" + last + ".");
-      return;
-    }
-    ++bkToken;
+  // Books can overlap in number range (a few hadith are filed under a different book than their
+  // number suggests). When the index has "fn" (first number of every part) the exact part is
+  // fetched and checked, so the jump is always right; older indexes fall back to the range guess.
+  function bkGoTo(b, page, n, exact){
     bkSearch = null;
     bkSetSearchBtn(false);
     bkEl("bkSearch").value = "";
     bkEl("bkJump").value = "";
-    bkBook = target.n;
-    bkEl("bkBook").value = String(target.n);
-    bkPage = Math.floor((n - target.first) / BK_PAGE);
-    bkHit = n; bkHitFixed = false; bkScroll = true;
+    bkBook = b.n;
+    bkEl("bkBook").value = String(b.n);
+    bkPage = page;
+    bkHit = n; bkHitFixed = !!exact; bkScroll = true;
     bkRenderBrowse();
   }
-
-  function bkSavePos(){ saveJSON(LS_BK_POS, {b: bkBook, p: bkPage}); }
+  function bkJump(n){
+    const c = hlCur;
+    if(!c || c.status !== "ready" || !n) return;
+    const books = c.index.books;
+    const cands = books.filter(function(b){ return n >= b.first && n <= b.last; });
+    if(!cands.length){
+      let lo = books[0].first, hi = books[0].last;
+      books.forEach(function(b){ lo = Math.min(lo, b.first); hi = Math.max(hi, b.last); });
+      bkSetCount("No hadith numbered " + n + " in " + c.name + ". Valid numbers: " + lo + "–" + hi + ".");
+      return;
+    }
+    cands.sort(function(a, b){ return (b.n === bkBook ? 1 : 0) - (a.n === bkBook ? 1 : 0); });     // the open book first
+    const token = ++bkToken;
+    const exact = cands.every(function(b){ return Array.isArray(b.fn) && b.fn.length === b.f.length; });
+    if(!exact){                                      // older index: trust the range
+      const b = cands[0];
+      bkGoTo(b, Math.floor((n - b.first) / BK_PAGE), n, false);
+      return;
+    }
+    bkSetCount("Looking for hadith " + n + "…");
+    let k = 0;
+    (function next(){
+      if(token !== bkToken) return;
+      if(k >= cands.length){ bkSetCount("Hadith " + n + " is not in " + c.name + " (the numbering has gaps)."); return; }
+      const b = cands[k++];
+      let ci = 0;
+      for(let i = 0; i < b.fn.length; i++){ if(b.fn[i] <= n) ci = i; }
+      bkFetchChunk(c, b.f[ci]).then(function(arr){
+        if(token !== bkToken) return;
+        for(let i = 0; i < arr.length; i++){
+          if(arr[i][0] === n){ bkGoTo(b, Math.floor((ci * b.s + i) / BK_PAGE), n, true); return; }
+        }
+        next();
+      }).catch(function(err){
+        if(token !== bkToken) return;
+        bkSetCount(bkErrMsg(err));
+      });
+    })();
+  }
 
   function bkGoPage(delta){
+    const c = hlCur;
+    if(!c || c.status !== "ready") return;
     bkHit = null;
     bkScroll = true;
     if(bkSearch){
       const pages = Math.max(1, Math.ceil(bkSearch.results.length / BK_PAGE));
       bkSearch.page = Math.min(pages - 1, Math.max(0, bkSearch.page + delta));
       bkRenderResults();
-      const y = bkEl("bkList").getBoundingClientRect().top + (window.pageYOffset || 0) - 84;
-      window.scrollTo(0, Math.max(0, y));
+      bkScrollToList();
       bkScroll = false;
       return;
     }
-    const b = bkBooks[bkBook];
+    const b = c.books[bkBook];
     const pages = Math.max(1, Math.ceil(b.c / BK_PAGE));
     const np = bkPage + delta;
     if(np >= 0 && np < pages){ bkPage = np; }
     else{
       const bi = bkBookPos(bkBook) + (delta > 0 ? 1 : -1);
-      if(bi < 0 || bi >= bkIndex.books.length){ bkScroll = false; return; }
-      const nb = bkIndex.books[bi];
+      if(bi < 0 || bi >= c.index.books.length){ bkScroll = false; return; }
+      const nb = c.index.books[bi];
       bkBook = nb.n;
       bkEl("bkBook").value = String(nb.n);
       bkPage = delta > 0 ? 0 : Math.max(0, Math.ceil(nb.c / BK_PAGE) - 1);
@@ -6132,58 +6714,82 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
     bkRenderBrowse();
   }
 
-  // ---------- tabs / lazy start ----------
-  function hdSetTab(t){
-    document.querySelectorAll("#hdTabs button").forEach(function(b){
-      const on = b.dataset.hdtab === t;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    const pb = bkEl("hdPanelBukhari"), pf = bkEl("hdPanelFeatured");
-    if(pb) pb.hidden = (t !== "bukhari");
-    if(pf) pf.hidden = (t !== "featured");
+
+  // ---------- grading chips (optional 5th item of a hadith row: [[scholar, grade], ...]) ----------
+  function bkGradeClass(g){
+    const t = String(g).toLowerCase();
+    if(/sahih|authentic/.test(t)) return "sahih";
+    if(/hasan|good/.test(t)) return "hasan";
+    if(/da.?if|weak|munkar|mawdu|fabricat|shadh|matruk|maqlub/.test(t)) return "daif";
+    return "";
+  }
+  function bkGradesHtml(gr){
+    if(!Array.isArray(gr) || !gr.length) return "";
+    let out = "";
+    for(let i = 0; i < gr.length && i < 4; i++){
+      const g = gr[i];
+      if(!Array.isArray(g) || !g[1]) continue;
+      out += '<span class="hd-grade" data-g="' + bkGradeClass(g[1]) + '" title="' + escapeHtml(g[0] || "") + '"><i aria-hidden="true"></i>'
+           + (g[0] ? escapeHtml(g[0]) + ' · ' : '') + '<b>' + escapeHtml(g[1]) + '</b></span>';
+    }
+    return out ? '<div class="hd-grades"><span class="hd-grades-lbl">Grading</span>' + out + '</div>' : "";
   }
 
-  // Called the first time the Hadith page is opened (nothing is downloaded before that).
-  function ensureBukhari(){
-    if(bkState !== "idle") return;
-    bkState = "loading";
-    fetchJSON(BK_BASE + "index.json", 12000).then(function(idx){
-      if(!idx || !idx.books || !idx.books.length) throw new Error("empty index");
-      idx.books.sort(function(a, b){ return a.n - b.n; });
-      bkIndex = idx;
-      idx.books.forEach(function(b){ bkBooks[b.n] = b; });
-      const sel = bkEl("bkBook");
-      sel.innerHTML = idx.books.map(function(b){
-        return '<option value="' + b.n + '">' + b.n + '. ' + escapeHtml(b.en) + ' (' + b.c + ')</option>';
-      }).join("");
-      const pos = loadJSON(LS_BK_POS, null);
-      if(pos && bkBooks[pos.b]){
-        bkBook = pos.b;
-        bkPage = Math.max(0, parseInt(pos.p, 10) || 0);
-      }else{
-        bkBook = idx.books[0].n; bkPage = 0;
-      }
-      sel.value = String(bkBook);
-      bkState = "ready";
-      bkRenderBrowse();
-    }).catch(function(err){
-      // Missing data (404 / opened from file://) -> featured hadith only.
-      // Transient trouble (timeout / dropped connection) -> keep the tab and offer a retry.
-      const msg = (err && err.message) || "";
-      const transient = location.protocol !== "file:" && !/^HTTP /.test(msg) && msg !== "empty index";
-      if(!transient){
-        bkState = "failed";
-        if(window.console) console.warn("[Noor] Sahih al-Bukhari data not available - showing featured hadith only.", err);
-        const tab = document.querySelector('#hdTabs button[data-hdtab="bukhari"]');
-        if(tab) tab.hidden = true;
-        hdSetTab("featured");
-        return;
-      }
-      bkState = "idle";
-      const list = bkEl("bkList");
-      if(list) list.innerHTML = '<div class="dua-empty">' + bkErrMsg(err) + ' <button class="bk-btn" type="button" data-bkretry-index="1">Retry</button></div>';
+  // ---------- chapters drawer ----------
+  function initChapterDrawer(){
+    const box = bkEl("bkDrawer"), btn = bkEl("bkChaptersBtn"), list = bkEl("bkDrawerList"), filter = bkEl("bkDrawerFilter");
+    if(!box || !btn || !list) return;
+    let closing = null;
+    function build(q){
+      const c = hlCur;
+      if(!c || c.status !== "ready"){ list.innerHTML = ""; return; }
+      q = (q || "").trim().toLowerCase();
+      const rows = c.index.books.filter(function(b){
+        return !q || String(b.n) === q || String(b.en).toLowerCase().indexOf(q) > -1;
+      });
+      list.innerHTML = rows.length ? rows.map(function(b){
+        return '<li><button type="button" class="bk-ch' + (b.n === bkBook ? ' active' : '') + '" data-n="' + b.n + '"'
+          + (b.n === bkBook ? ' aria-current="true"' : '') + '><span class="n">' + b.n + '</span>'
+          + '<span class="t">' + escapeHtml(b.en) + '</span><span class="c">' + fmtN(b.c) + '</span></button></li>';
+      }).join("") : '<li class="bk-drawer-empty">No chapter matches.</li>';
+    }
+    function open(){
+      const c = hlCur;
+      if(!c || c.status !== "ready") return;
+      clearTimeout(closing);
+      box.style.setProperty("--accent-rgb", c.rgb);
+      setText(bkEl("bkDrawerSub"), c.name + " · " + c.bookCount + " books");
+      if(filter) filter.value = "";
+      build("");
+      box.hidden = false;
+      lockScroll("bkdrawer");
+      btn.setAttribute("aria-expanded", "true");
+      requestAnimationFrame(function(){ box.classList.add("open"); });
+      const act = list.querySelector(".active");
+      if(act && act.scrollIntoView) act.scrollIntoView({block:"center"});
+      if(filter && !window.matchMedia("(pointer:coarse)").matches) filter.focus();
+    }
+    function close(){
+      if(box.hidden) return;
+      box.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      closing = setTimeout(function(){ box.hidden = true; }, (isLite() || reducedMotion()) ? 0 : 220);
+      unlockScroll("bkdrawer", false);
+      try{ btn.focus({preventScroll:true}); }catch(e){}
+    }
+    btn.addEventListener("click", open);
+    box.addEventListener("click", function(e){
+      if(e.target.closest && e.target.closest("[data-bkclose]")){ close(); return; }
+      const t = e.target.closest ? e.target.closest(".bk-ch") : null;
+      if(!t) return;
+      const n = t.getAttribute("data-n"), sel = bkEl("bkBook");
+      close();
+      if(sel && n){ sel.value = n; sel.dispatchEvent(new Event("change")); }
     });
+    if(filter) filter.addEventListener("input", function(){ build(filter.value); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !box.hidden){ e.stopPropagation(); close(); } }, true);
+    // the open collection changed underneath the drawer: close it
+    document.getElementById("hlShelf").addEventListener("click", function(){ if(!box.hidden) close(); });
   }
 
   function initHadith(){
@@ -6201,7 +6807,7 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
     const more = document.getElementById("hadithMore");
     if(more) more.addEventListener("click", function(){ hadithShown += HADITH_PAGE; renderHadith(false); });
 
-    // language toggle (shared by both collections)
+    // language toggle (shared by every collection)
     const toggle = document.getElementById("hadithLangToggle");
     if(toggle){
       const btns = toggle.querySelectorAll("button");
@@ -6212,17 +6818,32 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
           saveJSON(LS_HADITH_LANG, hadithLang);
           btns.forEach(function(x){ x.classList.toggle("active", x === b); });
           renderHadith(false);
-          if(bkState === "ready") bkRender();
+          if(hlCur && hlCur.status === "ready") bkRender();
         });
       });
     }
 
-    // tabs
-    document.querySelectorAll("#hdTabs button").forEach(function(b){
-      b.addEventListener("click", function(){ hdSetTab(b.dataset.hdtab); });
-    });
+    // the shelf (event delegation: cards are rebuilt as data arrives)
+    const shelf = bkEl("hlShelf");
+    if(shelf){
+      shelf.addEventListener("click", function(e){
+        const card = e.target.closest ? e.target.closest("[data-hl]") : null;
+        if(card) hlSelect(card.getAttribute("data-hl"));
+      });
+      shelf.addEventListener("keydown", function(e){
+        if(e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const cards = Array.prototype.slice.call(shelf.querySelectorAll("[data-hl]"));
+        const i = cards.indexOf(document.activeElement);
+        if(i < 0) return;
+        e.preventDefault();
+        const rtl = document.documentElement.dir === "rtl";
+        const step = (e.key === "ArrowRight") !== rtl ? 1 : -1;
+        const nx = cards[(i + step + cards.length) % cards.length];
+        if(nx) nx.focus();
+      });
+    }
 
-    // Bukhari controls
+    // reader controls
     const sel = bkEl("bkBook");
     if(sel) sel.addEventListener("change", function(){
       bkBook = parseInt(sel.value, 10) || 1;
@@ -6254,26 +6875,35 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
     });
     const all = bkEl("bkAll");
     if(all) all.addEventListener("change", function(){ if(bkEl("bkSearch").value.trim()) bkStartSearch(); });
-    bkEl("bkPrev").addEventListener("click", function(){ bkGoPage(-1); });
-    bkEl("bkNext").addEventListener("click", function(){ bkGoPage(1); });
-    bkEl("bkList").addEventListener("click", function(e){
-      const t = e.target;
-      if(!t || !t.getAttribute) return;
-      if(t.getAttribute("data-bkretry")) bkRender();
-      else if(t.getAttribute("data-bkretry-index")){
-        const l = bkEl("bkList");
-        if(l) l.innerHTML = '<div class="dua-empty">Loading Sahih al-Bukhari…</div>';
-        ensureBukhari();
+    document.querySelectorAll("[data-bkprev]").forEach(function(b){ b.addEventListener("click", function(){ bkGoPage(-1); }); });
+    document.querySelectorAll("[data-bknext]").forEach(function(b){ b.addEventListener("click", function(){ bkGoPage(1); }); });
+
+    const bl = bkEl("bkList");
+    if(bl) bl.addEventListener("click", function(e){
+      const t = e.target.closest ? e.target.closest("button") : null;
+      if(!t) return;
+      if(t.getAttribute("data-bkretry")){ bkRender(); return; }
+      if(t.getAttribute("data-hlretry")){
+        if(hlState === "idle"){ hlColls = []; ensureLibrary(); }
+        else if(hlCur){ hlColls.forEach(function(c){ if(c.status === "error") c.status = "idle"; }); hlSelect(hlCur.id); }
+        return;
+      }
+      const act = t.getAttribute("data-act");
+      if(!act) return;
+      const card = t.closest(".bk-card");
+      if(!card) return;
+      const text = bkCardPlainText(card);
+      if(act === "copy"){
+        const lbl = t.querySelector("span:last-child"), old = lbl ? lbl.textContent : "";
+        copyText(text).then(function(){ if(lbl) lbl.textContent = "Copied ✓"; }, function(){ if(lbl) lbl.textContent = "Copy failed"; })
+          .then(function(){ setTimeout(function(){ if(lbl) lbl.textContent = old; }, 1400); });
+      }else if(act === "share" && navigator.share){
+        navigator.share({text:text}).catch(function(){});
       }
     });
   }
 
-  // ============================================================
-  //  LITE MODE (low-end device optimisation)
-  //  The "lite" class is set before first paint by a tiny script in <head>
-  //  (auto-on for <=2GB RAM, <=2 CPU cores or Save-Data). This lets the
-  //  user override it. A reload is used so the starfield loop never starts.
-  // ============================================================
+
   // ============================================================
   //  v2: timers / visibility / Lite mode
   // ============================================================
@@ -6689,6 +7319,7 @@ html.lite .ayah.ayah-flash{background:rgba(201,162,39,.2);}
     safeCall(fetchSurahList, "fetchSurahList");
     safeCall(initDua, "initDua");
     safeCall(initHadith, "initHadith");
+    safeCall(initChapterDrawer, "initChapterDrawer");
     safeCall(initLite, "initLite");
     safeCall(initVisibility, "initVisibility");
     safeCall(initKeyboard, "initKeyboard");
