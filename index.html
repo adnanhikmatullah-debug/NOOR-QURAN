@@ -2845,7 +2845,10 @@ fill("heroShortcuts",[["surahs","📖 Browse All Surahs"],["dua","🤲 Explore D
 
   let surahIndex = [];
   let currentSurah = null;
-  let progress = loadJSON(LS_PROGRESS, {});     // last ayah reached, per surah
+  let progress = loadJSON(LS_PROGRESS, {});
+  const LS_SESSION = "noor_session_v1";                       // where the reader was: {view, surah}
+  let session = loadJSON(LS_SESSION, null) || {view:"home", surah:0};
+  function saveSession(){ try{ saveJSON(LS_SESSION, session); }catch(e){} }     // last ayah reached, per surah
   if(!progress || typeof progress !== "object" || Array.isArray(progress)) progress = {};
   let marksCache = computeMarks();               // which surahs have notes / bookmarks
 
@@ -4889,6 +4892,7 @@ Object.assign(I18N_DICT, (function(){
     closeEverything({keepScroll:true});
     jumpScroll(0);
     currentView = view;
+    session.view = (view === "admin") ? "home" : view; saveSession();
     syncTimers();
     if(view !== "home") parkVideo();
     if(view === "quiz" && !quizStarted){ startQuiz(); }
@@ -5183,6 +5187,7 @@ Object.assign(I18N_DICT, (function(){
   function openSurah(number, silent, targetAyah){
     closeEverything();                       // picking a surah in the mobile sidebar must close it
     currentSurah = number;
+    session.surah = number; saveSession();
     stopSurahAudio();
     const token = ++surahToken;
     disposePanel();
@@ -7580,6 +7585,39 @@ Object.assign(I18N_DICT, (function(){
     try{ fn(); }
     catch(err){ console.error("[Noor] init step failed: " + label, err); }
   }
+  // ---------- start where the reader left off ----------
+  function restoreSession(){
+    const v = session && session.view;
+    if(!v || v === "home"){
+      const n = session && session.surah;
+      if(n){
+        const ay = progress[n];
+        openSurah(n, true, (ay && ay > 1) ? ay : null);     // silent: no smooth scroll / flash on startup
+      }
+    }else if(["surahs","dua","hadith","prayer","quiz"].indexOf(v) > -1){
+      showView(v);                                            // hadith re-opens its last book and page by itself
+    }
+  }
+  // Save the exact verse when the tab is closed or hidden (the scroll tracker is debounced).
+  function flushReading(){
+    try{
+      if(panelCtx && currentView === "home" && !scrollLocks.size){
+        const n = ayahAtReadingLine();
+        if(n){
+          progress[panelCtx.arabic.number] = n;
+          if(!lastRead || lastRead.surah !== panelCtx.arabic.number){
+            lastRead = {surah: panelCtx.arabic.number, name: panelCtx.arabic.englishName, total: panelCtx.total, ayah: n, ts: Date.now()};
+          }else{ lastRead.ayah = n; lastRead.ts = Date.now(); }
+          saveJSON(LS_PROGRESS, progress);
+          saveJSON(LS_LAST_READ, lastRead);
+        }
+      }
+      saveSession();
+    }catch(e){}
+  }
+  window.addEventListener("pagehide", flushReading);
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) flushReading(); });
+
   function init(){
     safeCall(buildStars, "buildStars");
     safeCall(initThemePicker, "initThemePicker");
@@ -7614,6 +7652,7 @@ Object.assign(I18N_DICT, (function(){
     safeCall(renderAnnounceBanner, "renderAnnounceBanner");
     safeCall(renderFeaturedVideo, "renderFeaturedVideo");
     safeCall(renderImgSlider, "renderImgSlider");
+    safeCall(restoreSession, "restoreSession");
   }
 
   document.addEventListener("DOMContentLoaded", init);
