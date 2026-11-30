@@ -8147,5 +8147,35 @@ if(window.MutationObserver){
 inject();sync();
 })();
 </script>
+
+<!-- Bottom menu hides while scrolling down and returns as soon as you scroll up -->
+<style>
+#tabBar{transition:transform .28s ease,opacity .22s ease,visibility 0s;}
+html.tb-hide #tabBar{transform:translateY(calc(100% + 28px + env(safe-area-inset-bottom,0px)));opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .28s ease,opacity .22s ease,visibility 0s .28s;}
+@media (max-width:900px){
+  .theme-fab,.pray-fab,.arfont-fab,#toTop{transition:bottom .28s ease,opacity .2s,transform .2s;}
+  html.tb-hide .theme-fab,html.tb-hide .pray-fab,html.tb-hide .arfont-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;}
+  html.tb-hide #toTop{bottom:calc(16px + env(safe-area-inset-bottom,0px));}
+}
+</style>
+<script>
+(function(){"use strict";
+var de=document.documentElement,B=document.body,last=window.pageYOffset||0,acc=0,hidden=false,tick=0;
+function set(h){if(h===hidden)return;hidden=h;de.classList.toggle("tb-hide",h);}
+function run(){
+  tick=0;
+  if(B.classList.contains("scroll-locked"))return;               /* drawer / modal open: leave the bar alone */
+  var y=Math.max(0,window.pageYOffset||de.scrollTop||0),dy=y-last;last=y;
+  if(y<80){acc=0;set(false);return;}                              /* near the top: always show */
+  if(!dy)return;
+  if((dy>0)===(acc>0))acc+=dy;else acc=dy;                        /* direction change restarts the count */
+  if(acc>12)set(true);                                            /* scrolling down  -> hide */
+  else if(acc<-6)set(false);                                      /* scrolling up    -> show at once */
+}
+window.addEventListener("scroll",function(){if(!tick)tick=requestAnimationFrame(run);},{passive:true});
+window.addEventListener("resize",function(){if(window.innerWidth>900)set(false);});
+})();
+</script>
 </body>
 </html>
