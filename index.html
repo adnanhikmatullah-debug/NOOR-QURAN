@@ -2543,7 +2543,37 @@ fill("heroShortcuts",[["surahs","📖 Browse All Surahs"],["dua","🤲 Explore D
   "use strict";
 
   const API = "https://api.alquran.cloud/v1";
-  const ARABIC_EDITION = "quran-uthmani";
+  const LS_AR_EDITION = "noor_ar_edition_v1";
+  // Mushaf / text styles (alquran.cloud Arabic editions)
+  const MUSHAFS = [
+    {id:"quran-uthmani",              label:"Uthmani · Madinah (default)", desc:"Standard Hafs mushaf spelling, full tashkeel"},
+    {id:"quran-unicode",              label:"Uthmani · Unicode",           desc:"Uthmani script, Unicode edition (Madinah-style marks)"},
+    {id:"quran-uthmani-min",          label:"Uthmani · simple tashkeel",   desc:"Uthmani spelling with lighter marks"},
+    {id:"quran-uthmani-quran-academy",label:"Uthmani · Quran Academy",     desc:"Uthmani script, Quran Academy edition"},
+    {id:"quran-simple",               label:"Simple (Imla’i)",             desc:"Modern spelling with harakat · easiest to read"},
+    {id:"quran-simple-clean",         label:"Simple · no tashkeel",        desc:"Plain letters only, for reading practice"},
+    {id:"quran-tajweed",              label:"Tajweed · colour coded",      desc:"Rules of recitation shown in colours"}
+  ];
+  let ARABIC_EDITION = (function(){
+    const v = loadJSON(LS_AR_EDITION, "quran-uthmani");
+    return MUSHAFS.some(function(m){ return m.id === v; }) ? v : "quran-uthmani";
+  })();
+  // Tajweed edition marks rules like  [h:9421[ٱ]  (type letter, optional :id, then the text)
+  const TJ_SRC = "\\[([a-z])(?::\\d+)?\\[([^\\]]*)\\]";
+  const TJ_CLS = {h:"ham_wasl", s:"slnt", l:"slnt", n:"madda_normal", p:"madda_permissible", m:"madda_necessary", q:"qlq",
+                  o:"madda_obligatory", c:"ikhf_shfw", f:"ikhf", w:"idghm_shfw", i:"iqlb", a:"idgh_ghn", u:"idgh_w_ghn",
+                  d:"idgh_mus", b:"idgh_mus", g:"ghn"};
+  function arPlain(t){ return String(t).replace(new RegExp(TJ_SRC, "g"), "$2"); }
+  function arHtml(t){
+    if(ARABIC_EDITION !== "quran-tajweed") return escapeHtml(t);
+    const re = new RegExp(TJ_SRC, "g"); let out = "", last = 0, m;
+    t = String(t);
+    while((m = re.exec(t))){
+      out += escapeHtml(t.slice(last, m.index)) + '<span class="tj ' + (TJ_CLS[m[1]] || "") + '">' + escapeHtml(m[2]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    return out + escapeHtml(t.slice(last));
+  }
 
   // ---------- small utilities ----------
   // Generic debounce: delays invoking fn until `wait`ms of silence.
@@ -2667,7 +2697,7 @@ fill("heroShortcuts",[["surahs","📖 Browse All Surahs"],["dua","🤲 Explore D
   // the reader already draws it as its own block, so strip it to avoid showing it twice.
   const AR_MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
   const BISM_WORDS = ["بسم", "الله", "الرحمن", "الرحيم"];
-  function arNorm(w){ return w.replace(AR_MARKS, "").replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627"); }
+  function arNorm(w){ return arPlain(w).replace(/[\u06CC\u0649]/g, "\u064A").replace(/\u06A9/g, "\u0643").replace(AR_MARKS, "").replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627"); }
   function stripBismillah(text){
     const words = String(text).split(" ");
     if(words.length <= 4) return text;
@@ -2694,7 +2724,7 @@ fill("heroShortcuts",[["surahs","📖 Browse All Surahs"],["dua","🤲 Explore D
     if(hit) return Promise.resolve({data:hit, from:"memory"});
     if(surahInflight[key]) return surahInflight[key];
     const url = API + "/surah/" + number + "/" + edition;
-    const isAr = edition === ARABIC_EDITION;
+    const isAr = MUSHAFS.some(function(m){ return m.id === edition; });
     const p = pcacheGet(url).then(function(cached){
       if(cached && cached.data && cached.data.ayahs && cached.data.ayahs.length){
         memSet(key, cached.data);
@@ -4017,12 +4047,32 @@ Object.assign(I18N_DICT, (function(){
   // Only the font you pick is downloaded (one small request); "Device font" downloads nothing.
   const LS_AR_FONT = "noor_arfont_v1";
   const AR_FONTS = [
-    {id:"amiri",        label:"Amiri",             desc:"Classic Naskh · default",               css:"'Amiri', serif",                                   gf:null,                         scale:1},
-    {id:"amiriquran",   label:"Amiri Quran",       desc:"Mushaf style, designed for the Quran",  css:"'Amiri Quran','Amiri',serif",                      gf:"Amiri+Quran",                scale:1},
-    {id:"scheherazade", label:"Scheherazade New",  desc:"Very clear, full diacritics (tashkeel)", css:"'Scheherazade New','Amiri',serif",                 gf:"Scheherazade+New:wght@400",  scale:1},
-    {id:"notonaskh",    label:"Noto Naskh Arabic", desc:"Clean, modern and easy to read",         css:"'Noto Naskh Arabic','Amiri',serif",                gf:"Noto+Naskh+Arabic:wght@400", scale:1},
-    {id:"lateef",       label:"Lateef",            desc:"Compact, saves space on small screens",  css:"'Lateef','Amiri',serif",                           gf:"Lateef:wght@400",            scale:1.15},
-    {id:"system",       label:"Device font",       desc:"Fastest · no download, for old phones",  css:"'Traditional Arabic','Geeza Pro','Noto Naskh Arabic','Droid Arabic Naskh','Arial',serif", gf:null, scale:1}
+    // --- Quran · Mushaf look ---
+    {grp:"Quran · Mushaf look", id:"amiri",        label:"Amiri",              desc:"Classic Naskh · default",                       css:"'Amiri', serif",                          gf:null,                              scale:1},
+    {grp:"Quran · Mushaf look", id:"amiriquran",   label:"Amiri Quran",        desc:"Mushaf style, designed for the Quran",          css:"'Amiri Quran','Amiri',serif",             gf:"Amiri+Quran",                     scale:1},
+    {grp:"Quran · Mushaf look", id:"scheherazade", label:"Scheherazade New",   desc:"Very clear, full diacritics (tashkeel)",         css:"'Scheherazade New','Amiri',serif",        gf:"Scheherazade+New:wght@400",       scale:1},
+    // --- Naskh ---
+    {grp:"Naskh · easy reading", id:"notonaskh",   label:"Noto Naskh Arabic",  desc:"Clean, modern and easy to read",                 css:"'Noto Naskh Arabic','Amiri',serif",       gf:"Noto+Naskh+Arabic:wght@400",      scale:1},
+    {grp:"Naskh · easy reading", id:"harmattan",   label:"Harmattan",          desc:"Clear Naskh, friendly for new readers",          css:"'Harmattan','Amiri',serif",               gf:"Harmattan:wght@400",              scale:1.05},
+    {grp:"Naskh · easy reading", id:"markazi",     label:"Markazi Text",       desc:"Book-style Naskh with a tall, calm rhythm",      css:"'Markazi Text','Amiri',serif",            gf:"Markazi+Text:wght@400",           scale:1.1},
+    {grp:"Naskh · easy reading", id:"lateef",      label:"Lateef",             desc:"Compact, saves space on small screens",          css:"'Lateef','Amiri',serif",                  gf:"Lateef:wght@400",                 scale:1.15},
+    {grp:"Naskh · easy reading", id:"mirza",       label:"Mirza",              desc:"Naskh with a gentle calligraphic flavour",       css:"'Mirza','Amiri',serif",                   gf:"Mirza:wght@400",                  scale:1},
+    // --- Nastaliq (Indo-Pak look) ---
+    {grp:"Nastaliq · Indo-Pak / Urdu look", id:"nastaliq", label:"Noto Nastaliq Urdu", desc:"Slanted Nastaliq, familiar to Indo-Pak readers", css:"'Noto Nastaliq Urdu','Amiri',serif", gf:"Noto+Nastaliq+Urdu:wght@400", scale:0.85},
+    // --- Kufi ---
+    {grp:"Kufi", id:"notokufi",  label:"Noto Kufi Arabic", desc:"Geometric Kufi · some Quranic marks may be missing", css:"'Noto Kufi Arabic','Amiri',serif", gf:"Noto+Kufi+Arabic:wght@400", scale:0.95},
+    {grp:"Kufi", id:"reemkufi",  label:"Reem Kufi",        desc:"Modern Kufi · some Quranic marks may be missing",   css:"'Reem Kufi','Amiri',serif",        gf:"Reem+Kufi:wght@400",        scale:0.95},
+    // --- Ruqah / calligraphy ---
+    {grp:"Ruqah · calligraphy", id:"arefruqaa", label:"Aref Ruqaa", desc:"Ruqah handwriting · some Quranic marks may be missing", css:"'Aref Ruqaa','Amiri',serif", gf:"Aref+Ruqaa:wght@400", scale:1},
+    {grp:"Ruqah · calligraphy", id:"katibeh",   label:"Katibeh",    desc:"Decorative calligraphy · titles, not long reading",     css:"'Katibeh','Amiri',serif",    gf:"Katibeh",             scale:1.15},
+    // --- Modern sans ---
+    {grp:"Modern sans-serif", id:"cairo",        label:"Cairo",             desc:"Clean modern sans · some Quranic marks may be missing", css:"'Cairo','Amiri',sans-serif",              gf:"Cairo:wght@400",              scale:0.95},
+    {grp:"Modern sans-serif", id:"tajawal",      label:"Tajawal",           desc:"Light, simple sans for UI-style reading",               css:"'Tajawal','Amiri',sans-serif",            gf:"Tajawal:wght@400",            scale:0.95},
+    {grp:"Modern sans-serif", id:"almarai",      label:"Almarai",           desc:"Rounded modern sans",                                   css:"'Almarai','Amiri',sans-serif",            gf:"Almarai:wght@400",            scale:0.95},
+    {grp:"Modern sans-serif", id:"plexarabic",   label:"IBM Plex Sans Arabic", desc:"Neutral technical sans",                             css:"'IBM Plex Sans Arabic','Amiri',sans-serif", gf:"IBM+Plex+Sans+Arabic:wght@400", scale:0.95},
+    {grp:"Modern sans-serif", id:"notosansar",   label:"Noto Sans Arabic",  desc:"Wide language support, very legible",                   css:"'Noto Sans Arabic','Amiri',sans-serif",   gf:"Noto+Sans+Arabic:wght@400",   scale:0.95},
+    // --- Device ---
+    {grp:"Device", id:"system", label:"Device font", desc:"Fastest · no download, for old phones", css:"'Traditional Arabic','Geeza Pro','Noto Naskh Arabic','Droid Arabic Naskh','Arial',serif", gf:null, scale:1}
   ];
   const arFontLoaded = {};
 
@@ -4044,19 +4094,70 @@ Object.assign(I18N_DICT, (function(){
     const root = document.documentElement.style;
     root.setProperty("--font-scripture", f.css);
     root.setProperty("--scripture-scale", String(f.scale));
+    document.documentElement.setAttribute("data-arfont", f.id);
     if(!skipSave) saveJSON(LS_AR_FONT, f.id);
-    document.querySelectorAll(".arfont-opt").forEach(function(b){
+    document.querySelectorAll(".arfont-opt[data-font]").forEach(function(b){
       b.classList.toggle("active", b.dataset.font === f.id);
     });
+  }
+  function syncMushaf(){
+    document.documentElement.setAttribute("data-mushaf", ARABIC_EDITION === "quran-tajweed" ? "tajweed" : "plain");
+    document.querySelectorAll(".arfont-opt[data-mushaf]").forEach(function(b){
+      b.classList.toggle("active", b.dataset.mushaf === ARABIC_EDITION);
+    });
+  }
+  function setArabicEdition(id){
+    if(id === ARABIC_EDITION || !MUSHAFS.some(function(m){ return m.id === id; })) return;
+    ARABIC_EDITION = id;
+    saveJSON(LS_AR_EDITION, id);
+    syncMushaf();
+    if(currentSurah){ openSurah(currentSurah, true, ayahAtReadingLine()); }   // redraw at the same verse
   }
   function initArabicFont(){
     const fab = document.getElementById("arFontFab");
     const panel = document.getElementById("arFontPanel");
     const list = document.getElementById("arFontList");
     if(!fab || !panel || !list) return;
-    list.innerHTML = AR_FONTS.map(function(f){
-      return '<button type="button" class="arfont-opt" data-font="' + f.id + '"><b>' + f.label + '</b><span>' + f.desc + '</span></button>';
-    }).join("");
+    let html = "", lastGrp = "";
+    AR_FONTS.forEach(function(f){
+      if(f.grp !== lastGrp){ lastGrp = f.grp; html += '<div class="af-grp">' + f.grp + '</div>'; }
+      html += '<button type="button" class="arfont-opt" data-font="' + f.id + '"><b>' + f.label + '</b><span>' + f.desc + '</span></button>';
+    });
+    list.innerHTML = html;
+
+    // tabs: Font | Mushaf
+    const tabs = document.createElement("div");
+    tabs.className = "af-tabs";
+    tabs.innerHTML = '<button type="button" data-aftab="font" class="on">Font</button><button type="button" data-aftab="mushaf">Mushaf</button>';
+    const mlist = document.createElement("div");
+    mlist.className = "arfont-list"; mlist.id = "arMushafList"; mlist.style.display = "none";
+    mlist.innerHTML = MUSHAFS.map(function(m){
+      return '<button type="button" class="arfont-opt" data-mushaf="' + m.id + '"><b>' + m.label + '</b><span>' + m.desc + '</span></button>';
+    }).join("")
+    + '<div class="af-legend" id="tjLegend">'
+    +   '<span><i class="tj ghn">●</i> Ghunnah</span><span><i class="tj qlq">●</i> Qalqalah</span>'
+    +   '<span><i class="tj madda_normal">●</i> Madd (2)</span><span><i class="tj madda_permissible">●</i> Madd (2/4/6)</span>'
+    +   '<span><i class="tj madda_obligatory">●</i> Madd (4-5)</span><span><i class="tj madda_necessary">●</i> Madd (6)</span>'
+    +   '<span><i class="tj ikhf">●</i> Ikhfa</span><span><i class="tj ikhf_shfw">●</i> Ikhfa shafawi</span>'
+    +   '<span><i class="tj idgh_ghn">●</i> Idgham + ghunnah</span><span><i class="tj idgh_w_ghn">●</i> Idgham no ghunnah</span>'
+    +   '<span><i class="tj idghm_shfw">●</i> Idgham shafawi</span><span><i class="tj iqlb">●</i> Iqlab</span>'
+    +   '<span><i class="tj slnt">●</i> Silent / wasl</span>'
+    + '</div>';
+    list.parentNode.insertBefore(tabs, list);
+    list.parentNode.insertBefore(mlist, list);
+    tabs.addEventListener("click", function(e){
+      const b = e.target.closest ? e.target.closest("[data-aftab]") : null;
+      if(!b) return;
+      const isFont = b.dataset.aftab === "font";
+      list.style.display = isFont ? "" : "none";
+      mlist.style.display = isFont ? "none" : "";
+      tabs.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    });
+    mlist.addEventListener("click", function(e){
+      const b = e.target.closest ? e.target.closest(".arfont-opt[data-mushaf]") : null;
+      if(b) setArabicEdition(b.dataset.mushaf);
+    });
+
     list.addEventListener("click", function(e){
       const btn = e.target.closest ? e.target.closest(".arfont-opt") : null;
       if(!btn) return;
@@ -4076,6 +4177,7 @@ Object.assign(I18N_DICT, (function(){
     const saved = loadJSON(LS_AR_FONT, "amiri");
     arFontLoad(arFontById(saved));
     arFontApply(saved, true);
+    syncMushaf();
   }
 
   // ---------- live clock / dynamic region ----------
@@ -5249,7 +5351,7 @@ Object.assign(I18N_DICT, (function(){
     const isBookmarked = !!bookmarks[key];
     return ''
       + '<div class="ayah'+(isBookmarked?' bookmarked':'')+'" data-key="'+key+'">'
-      +   '<div class="arabic-text">'+escapeHtml(a.text)+' <span class="ayah-badge">'+a.numberInSurah+'</span></div>'
+      +   '<div class="arabic-text">'+arHtml(a.text)+' <span class="ayah-badge">'+a.numberInSurah+'</span></div>'
       +   (tEn ? '<div class="translation">'+escapeHtml(tEn)+'</div>' : '<div class="translation"></div>')
       +   '<div class="ayah-tools">'
       +     '<button type="button" class="icon-btn bookmark-btn'+(isBookmarked?' active':'')+'" data-key="'+key+'">'+(isBookmarked?'★ Bookmarked':'☆ Bookmark')+'</button>'
@@ -5363,7 +5465,7 @@ Object.assign(I18N_DICT, (function(){
     const a = ctx.arabic.ayahs[i];
     if(!a) return "";
     const t = ctx.translation && ctx.translation.ayahs[i];
-    return a.text + "\n\n" + ((t && t.text) ? t.text + "\n\n" : "")
+    return arPlain(a.text) + "\n\n" + ((t && t.text) ? t.text + "\n\n" : "")
          + "— " + ctx.meta.englishName + " (" + ctx.arabic.number + ":" + n + ")";
   }
 
@@ -8177,5 +8279,31 @@ window.addEventListener("scroll",function(){if(!tick)tick=requestAnimationFrame(
 window.addEventListener("resize",function(){if(window.innerWidth>900)set(false);});
 })();
 </script>
+
+<!-- Mushaf styles, tajweed colours and the extended Arabic font picker -->
+<style>
+.arfont-panel{width:min(350px,calc(100vw - 24px)) !important;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;}
+.arfont-list{max-height:min(46vh,380px) !important;}
+.af-tabs{display:flex;gap:6px;margin:0 0 10px;}
+.af-tabs button{flex:1;min-height:38px;border-radius:999px;border:1px solid var(--line,rgba(244,205,122,.2));background:rgba(255,255,255,.04);color:var(--parchment);font-weight:600;font-size:.82rem;cursor:pointer;}
+.af-tabs button.on{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--night);border-color:transparent;}
+.af-grp{margin:8px 2px 0;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--slate);}
+.af-grp:first-child{margin-top:0;}
+.af-legend{display:none;flex-wrap:wrap;gap:6px 12px;padding:10px 4px 2px;font-size:.72rem;color:var(--slate);}
+.af-legend i{font-style:normal;margin-right:4px;}
+html[data-mushaf="tajweed"] .af-legend{display:flex;}
+/* tajweed colours: brighter on dark themes, the original palette on white */
+.tj.ham_wasl,.tj.slnt{color:#aaaaaa;}
+.tj.madda_normal{color:#6f95ff;} .tj.madda_permissible{color:#8087ff;} .tj.madda_necessary{color:#6a78ff;} .tj.madda_obligatory{color:#5b86ff;}
+.tj.qlq{color:#ff5a62;} .tj.ikhf_shfw{color:#ea46d2;} .tj.ikhf{color:#c65bdb;} .tj.idghm_shfw{color:#5ec400;}
+.tj.iqlb{color:#26bffd;} .tj.idgh_ghn{color:#22c9a0;} .tj.idgh_w_ghn{color:#43d435;} .tj.idgh_mus{color:#a1a1a1;} .tj.ghn{color:#ff7e1e;}
+html.theme-light .tj.madda_normal{color:#537fff;} html.theme-light .tj.madda_permissible{color:#4050ff;} html.theme-light .tj.madda_necessary{color:#000ebc;}
+html.theme-light .tj.madda_obligatory{color:#2144c1;} html.theme-light .tj.qlq{color:#dd0008;} html.theme-light .tj.ikhf_shfw{color:#d500b7;}
+html.theme-light .tj.ikhf{color:#9400a8;} html.theme-light .tj.idgh_ghn{color:#169777;} html.theme-light .tj.idgh_w_ghn{color:#169200;}
+/* Nastaliq needs extra line height */
+html[data-arfont="nastaliq"] .arabic-text,html[data-arfont="nastaliq"] .arfont-preview{line-height:3.1 !important;}
+html[data-read="book"][data-arfont="nastaliq"] #surahPanel .ayah-list{line-height:3.3 !important;}
+html[data-arfont="katibeh"] .arabic-text{line-height:2.2;}
+</style>
 </body>
 </html>
